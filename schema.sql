@@ -72,9 +72,11 @@ CREATE TABLE IF NOT EXISTS public.expenses (
 -- Index barcode for high-speed POS scanning lookup
 CREATE INDEX IF NOT EXISTS idx_products_barcode ON public.products(barcode);
 
--- Seed 25 Predefined Initial Products
+-- Seed All Predefined Products (Including Cadbury Silk & Maggi Noodles)
 INSERT INTO public.products (sku, barcode, name, category, price, cost_price, stock_quantity, min_stock_threshold, expiry_date, unit, image_url)
 VALUES
+  ('SKU-1000', '8901234567890', 'Cadbury Dairy Milk Silk Chocolate', 'Snacks', 125.00, 90.00, 45, 10, CURRENT_DATE + INTERVAL '90 days', 'pcs', 'https://images.unsplash.com/photo-1549007994-cb92caebd54b?w=400&q=80'),
+  ('SKU-1000B', '8901058000456', 'Nestle Maggi Masala Noodles', 'Snacks', 14.00, 10.00, 60, 15, CURRENT_DATE + INTERVAL '60 days', 'pcs', 'https://images.unsplash.com/photo-1612927601601-6638404737ce?w=400&q=80'),
   ('SKU-1001', '8901030384102', 'Organic Fresh Milk 1L', 'Dairy', 65.00, 50.00, 24, 5, CURRENT_DATE + INTERVAL '7 days', 'pcs', 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&q=80'),
   ('SKU-1002', '8901030384119', 'Whole Wheat Bread 400g', 'Bakery', 45.00, 32.00, 15, 5, CURRENT_DATE + INTERVAL '12 days', 'pcs', 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&q=80'),
   ('SKU-1003', '8901030384126', 'Basmati Rice 5kg', 'Grains', 450.00, 380.00, 8, 3, CURRENT_DATE + INTERVAL '180 days', 'bag', 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&q=80'),

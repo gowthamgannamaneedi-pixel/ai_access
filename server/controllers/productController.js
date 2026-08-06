@@ -1,6 +1,8 @@
 const supabase = require('../config/supabase');
 
 const PREDEFINED_PRODUCTS = [
+  { id: '100', sku: 'SKU-1000', barcode: '8901234567890', name: 'Cadbury Dairy Milk Silk Chocolate', category: 'Snacks', price: 125, cost_price: 90, stock_quantity: 45, min_stock_threshold: 10, expiry_date: '2026-11-20', unit: 'pcs', image_url: 'https://images.unsplash.com/photo-1549007994-cb92caebd54b?w=400&q=80' },
+  { id: '101', sku: 'SKU-1000B', barcode: '8901058000456', name: 'Nestle Maggi Masala Noodles', category: 'Snacks', price: 14, cost_price: 10, stock_quantity: 60, min_stock_threshold: 15, expiry_date: '2026-10-10', unit: 'pcs', image_url: 'https://images.unsplash.com/photo-1612927601601-6638404737ce?w=400&q=80' },
   { id: '1', sku: 'SKU-1001', barcode: '8901030384102', name: 'Organic Fresh Milk 1L', category: 'Dairy', price: 65, cost_price: 50, stock_quantity: 24, min_stock_threshold: 5, expiry_date: '2026-08-14', unit: 'pcs', image_url: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&q=80' },
   { id: '2', sku: 'SKU-1002', barcode: '8901030384119', name: 'Whole Wheat Bread 400g', category: 'Bakery', price: 45, cost_price: 32, stock_quantity: 15, min_stock_threshold: 5, expiry_date: '2026-08-18', unit: 'pcs', image_url: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&q=80' },
   { id: '3', sku: 'SKU-1003', barcode: '8901030384126', name: 'Basmati Rice 5kg', category: 'Grains', price: 450, cost_price: 380, stock_quantity: 8, min_stock_threshold: 3, expiry_date: '2027-02-15', unit: 'bag', image_url: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&q=80' },
@@ -72,7 +74,7 @@ exports.getProducts = async (req, res, next) => {
         if (!error && data && data.length > 0) {
           products = data.map(formatProduct);
         } else if (!error && data && data.length === 0) {
-          console.log('[Supabase Auto-Seed]: Populating database with 25 predefined products...');
+          console.log('[Supabase Auto-Seed]: Populating database with predefined products...');
           const seedPayload = PREDEFINED_PRODUCTS.map(p => ({
             sku: p.sku,
             barcode: p.barcode,
@@ -101,7 +103,7 @@ exports.getProducts = async (req, res, next) => {
         return matchSearch && matchCat;
       }).map(formatProduct);
     } else {
-      // Merge any newly created mockProducts that are not yet in Supabase
+      // Merge any newly created mockProducts or original predefined products that are not yet in Supabase
       const existingBarcodes = new Set(products.map(p => p.barcode));
       const extraMocks = mockProducts.filter(m => !existingBarcodes.has(m.barcode)).map(formatProduct);
       products = [...extraMocks, ...products];
@@ -326,6 +328,12 @@ exports.getLowStock = async (req, res, next) => {
 
     if (lowStockItems.length === 0) {
       lowStockItems = mockProducts.filter(p => p.stock_quantity <= (p.min_stock_threshold || 5)).map(formatProduct);
+    } else {
+      const extraMocks = mockProducts.filter(m => m.stock_quantity <= (m.min_stock_threshold || 5)).map(formatProduct);
+      const existingIds = new Set(lowStockItems.map(p => p.barcode));
+      extraMocks.forEach(m => {
+        if (!existingIds.has(m.barcode)) lowStockItems.push(m);
+      });
     }
 
     res.json({ success: true, count: lowStockItems.length, products: lowStockItems });
@@ -343,9 +351,14 @@ exports.getExpiryAlerts = async (req, res, next) => {
       const { data } = await supabase.from('products').select('*');
       if (data && data.length > 0) allProducts = data.map(formatProduct);
     }
-    if (allProducts.length === 0) {
-      allProducts = mockProducts.map(formatProduct);
-    }
+    
+    // Merge mockProducts into allProducts
+    const existingBarcodes = new Set(allProducts.map(p => p.barcode));
+    mockProducts.forEach(m => {
+      if (!existingBarcodes.has(m.barcode)) {
+        allProducts.push(formatProduct(m));
+      }
+    });
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -411,7 +424,12 @@ exports.getDeadStockAnalysis = async (req, res, next) => {
       if (sData) sales = sData;
     }
 
-    if (allProducts.length === 0) allProducts = mockProducts.map(formatProduct);
+    const existingBarcodes = new Set(allProducts.map(p => p.barcode));
+    mockProducts.forEach(m => {
+      if (!existingBarcodes.has(m.barcode)) {
+        allProducts.push(formatProduct(m));
+      }
+    });
 
     const now = new Date();
     const productLastSoldMap = {};
