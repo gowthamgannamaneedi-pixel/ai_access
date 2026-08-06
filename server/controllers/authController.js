@@ -293,17 +293,39 @@ exports.login = async (req, res, next) => {
 // @route GET /api/auth/me
 exports.getMe = async (req, res, next) => {
   try {
-    let user;
+    if (!req.user || !req.user.id || !req.user.email) {
+      return res.status(401).json({ success: false, message: 'Invalid or expired authentication token.' });
+    }
+
+    let user = null;
     if (supabase && process.env.SUPABASE_URL && !process.env.SUPABASE_URL.includes('your-project')) {
       const { data } = await supabase.from('users').select('id, name, full_name, email, role, phone').eq('id', req.user.id).maybeSingle();
       user = data;
     }
     
     if (!user) {
-      user = { id: req.user.id, name: req.user.name, email: req.user.email, role: req.user.role };
+      const cleanEmail = req.user.email.toLowerCase().trim();
+      user = mockUsers.find(u => u.email === cleanEmail || u.id === req.user.id);
     }
 
-    res.json({ success: true, user });
+    if (!user && req.user.email === 'cashier@quickbill.com') {
+      user = { id: req.user.id || 'demo_1', name: 'Senior Cashier', email: 'cashier@quickbill.com', role: 'cashier' };
+    }
+
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'User session expired or user no longer exists.' });
+    }
+
+    res.json({
+      success: true,
+      user: {
+        id: user.id,
+        name: user.full_name || user.name || 'Cashier',
+        email: user.email,
+        role: user.role || 'cashier',
+        phone: user.phone || ''
+      }
+    });
   } catch (error) {
     next(error);
   }
