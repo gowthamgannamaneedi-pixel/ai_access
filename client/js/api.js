@@ -1,14 +1,24 @@
 // Centralized Fetch API Client for QuickBill POS Backend
 const getApiBaseUrl = () => {
   if (typeof window === 'undefined') return '/api';
-  if (window.VITE_API_URL || (import.meta && import.meta.env && import.meta.env.VITE_API_URL)) {
-    const envUrl = (window.VITE_API_URL || import.meta.env.VITE_API_URL).replace(/\/$/, '');
+
+  // 1. Explicit global window environment variable
+  if (window.VITE_API_URL) {
+    const envUrl = window.VITE_API_URL.trim().replace(/\/$/, '');
     return envUrl.endsWith('/api') ? envUrl : `${envUrl}/api`;
   }
+
+  // 2. Production Domain detection (on Vercel or any non-localhost domain)
   const { hostname, port, protocol } = window.location;
+  if (hostname !== 'localhost' && hostname !== '127.0.0.1' && protocol !== 'file:') {
+    return 'https://ai-access-0y05.onrender.com/api';
+  }
+
+  // 3. Localhost static server fallback
   if (protocol === 'file:' || ((hostname === 'localhost' || hostname === '127.0.0.1') && port !== '5000' && port !== '')) {
     return 'http://localhost:5000/api';
   }
+
   return '/api';
 };
 
@@ -42,8 +52,7 @@ const API = {
       try {
         res = await fetch(url, config);
       } catch (fetchErr) {
-        // If primary fetch fails and we are on localhost, retry target port 5000
-        if (typeof window !== 'undefined' && !url.startsWith('http://localhost:5000') && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+        if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && !url.startsWith('http://localhost:5000')) {
           url = `http://localhost:5000/api${endpoint}`;
           res = await fetch(url, config);
         } else {
@@ -58,8 +67,7 @@ const API = {
       } catch (parseErr) {
         console.error(`[API Non-JSON Response ${res.status} from ${url}]:`, text.substring(0, 300));
         
-        // If on local dev relative path, attempt fallback to port 5000
-        if (typeof window !== 'undefined' && !url.startsWith('http://localhost:5000') && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+        if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && !url.startsWith('http://localhost:5000')) {
           try {
             const fallbackUrl = `http://localhost:5000/api${endpoint}`;
             const fallbackRes = await fetch(fallbackUrl, config);
@@ -69,15 +77,13 @@ const API = {
               throw new Error(fallbackJson.message || `API Error (${fallbackRes.status})`);
             }
             return fallbackJson;
-          } catch (retryErr) {
-            // Proceed to error formatting below
-          }
+          } catch (retryErr) {}
         }
 
         if (!res.ok) {
-          throw new Error(`Server error ${res.status}. Please check backend server on http://localhost:5000`);
+          throw new Error(`API Error (${res.status}). Server returned an error response.`);
         }
-        throw new Error('Server returned non-JSON response. Ensure Express server is running on http://localhost:5000');
+        throw new Error('Server returned non-JSON response. Please verify backend service status.');
       }
 
       if (!res.ok) {
