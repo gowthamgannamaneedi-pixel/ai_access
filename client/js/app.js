@@ -374,9 +374,7 @@ class POSApp {
     const appView = document.getElementById('app-view');
 
     if (!token) {
-      if (authView) authView.style.display = 'flex';
-      if (appView) appView.style.display = 'none';
-      this.applyTranslations(this.currentLang);
+      this.showLoginView();
       return;
     }
 
@@ -401,25 +399,19 @@ class POSApp {
         this.showLoginView();
       }
     } catch (err) {
-      console.warn('[Auth Verify Notice]:', err.message);
-      if (authView) authView.style.display = 'none';
-      if (appView) appView.style.display = 'block';
-      await Promise.all([
-        this.loadProducts(),
-        this.refreshDashboard(),
-        this.loadSalesHistory()
-      ]);
-      this.fetchAiInsights();
-      this.applyTranslations(this.currentLang);
+      console.warn('[Auth Check Error]: Invalid or expired token, redirecting to login...', err.message);
+      this.showLoginView();
     }
   }
 
   showLoginView() {
     API.removeToken();
+    this.currentUser = null;
     const authView = document.getElementById('auth-view');
     const appView = document.getElementById('app-view');
     if (authView) authView.style.display = 'flex';
     if (appView) appView.style.display = 'none';
+    this.applyTranslations(this.currentLang);
   }
 
   switchAuthTab(tab) {
@@ -520,10 +512,7 @@ class POSApp {
   }
 
   logout() {
-    API.removeToken();
-    this.currentUser = null;
-    document.getElementById('auth-view').style.display = 'flex';
-    document.getElementById('app-view').style.display = 'none';
+    this.showLoginView();
   }
 
   setupTabNavigation() {
