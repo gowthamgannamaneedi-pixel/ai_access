@@ -367,6 +367,29 @@ class POSApp {
     this.renderSalesTable();
   }
 
+  // --- PRE-LOADER SCREEN ENGINE ---
+  showLoader(statusText = 'Initializing Enterprise POS Engine...') {
+    const loader = document.getElementById('app-loader');
+    const text = document.getElementById('loader-status-text');
+    if (text) text.innerText = statusText;
+    if (loader) {
+      loader.style.display = 'flex';
+      loader.style.visibility = 'visible';
+      loader.style.opacity = '1';
+    }
+  }
+
+  hideLoader() {
+    const loader = document.getElementById('app-loader');
+    if (loader) {
+      loader.style.opacity = '0';
+      loader.style.visibility = 'hidden';
+      setTimeout(() => {
+        loader.style.display = 'none';
+      }, 400);
+    }
+  }
+
   // --- AUTHENTICATION & LOGIN PAGE LANDING ---
   async checkAuthentication() {
     const isSessionActive = sessionStorage.getItem('qb_active_session') === 'true';
@@ -396,6 +419,7 @@ class POSApp {
         ]);
         this.fetchAiInsights();
         this.applyTranslations(this.currentLang);
+        this.hideLoader();
       } else {
         this.showLoginView();
       }
@@ -420,6 +444,7 @@ class POSApp {
     if (authView) authView.style.display = 'flex';
     if (appView) appView.style.display = 'none';
     this.applyTranslations(this.currentLang);
+    this.hideLoader();
   }
 
   togglePasswordVisibility(inputId, btn) {

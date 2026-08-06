@@ -29,6 +29,20 @@
 <body>
 
   <!-- ========================================== -->
+  <!-- 0. APP PRE-LOADER SCREEN                   -->
+  <!-- ========================================== -->
+  <div id="app-loader" style="position:fixed; inset:0; z-index:9999; background:var(--bg-dark); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.25rem; transition:opacity 0.4s ease, visibility 0.4s ease;">
+    <div style="position:relative; display:flex; align-items:center; justify-content:center;">
+      <img src="/assets/logo.png" alt="QuickBill POS" style="width:110px; height:auto; filter:drop-shadow(0 4px 12px rgba(37,99,235,0.3)); animation:pulseLogo 2s infinite ease-in-out;">
+    </div>
+    <div class="loader-spinner" style="width:42px; height:42px; border:3px solid var(--border-color); border-top:3px solid var(--primary); border-radius:50%; animation:spinLoader 0.8s linear infinite;"></div>
+    <div style="text-align:center;">
+      <h2 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin-bottom:0.25rem;">QuickBill POS</h2>
+      <p style="font-size:0.82rem; color:var(--text-muted); font-weight:500;" id="loader-status-text">Initializing Enterprise POS Engine...</p>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
   <!-- 1. FULL-SCREEN LOGIN / AUTHENTICATION VIEW -->
   <!-- ========================================== -->
   <div id="auth-view" class="auth-page-container">
