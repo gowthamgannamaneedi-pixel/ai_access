@@ -662,17 +662,19 @@ body {
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background: var(--bg-dark);
+  background: #F8FAFC !important;
+  color: #0F172A !important;
 }
 
 .auth-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
   border-radius: var(--radius-lg);
   padding: 2.25rem 2rem;
   width: 100%;
   max-width: 420px;
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04) !important;
+  color: #0F172A !important;
 }
 
 .auth-brand {

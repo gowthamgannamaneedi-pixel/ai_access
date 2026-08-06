@@ -7,11 +7,11 @@
   <meta name="description" content="Production-ready MERN Stack & Google Gemini AI Point of Sale application with Barcode Scanning, Billing, Inventory CRUD, and Voice Assistant.">
   <link rel="icon" type="image/png" href="/assets/logo.png">
   <link rel="manifest" href="/manifest.json">
-  <link rel="stylesheet" href="/css/styles.css?v=12">
+  <link rel="stylesheet" href="/css/styles.css?v=14">
   <script>
     window.VITE_API_URL = 'https://ai-access-0y05.onrender.com';
-    if (!localStorage.getItem('qb_theme_v12')) {
-      localStorage.setItem('qb_theme_v12', 'true');
+    if (!localStorage.getItem('qb_theme_v14')) {
+      localStorage.setItem('qb_theme_v14', 'true');
       if ('caches' in window) {
         caches.keys().then(keys => keys.forEach(key => caches.delete(key)));
       }
@@ -31,7 +31,7 @@
   <!-- ========================================== -->
   <!-- 0. APP PRE-LOADER SCREEN                   -->
   <!-- ========================================== -->
-  <div id="app-loader" style="position:fixed; top:0; left:0; right:0; bottom:0; width:100vw; height:100vh; z-index:9999999 !important; background:#F8FAFC; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.25rem; transition:opacity 0.6s ease, visibility 0.6s ease;">
+  <div id="app-loader" style="position:fixed; top:0; left:0; right:0; bottom:0; width:100vw; height:100vh; z-index:9999999 !important; background:#F8FAFC !important; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.25rem; transition:opacity 0.6s ease, visibility 0.6s ease;">
     <div style="position:relative; display:flex; align-items:center; justify-content:center;">
       <img src="/assets/logo.png" alt="QuickBill POS" style="width:120px; height:auto; filter:drop-shadow(0 4px 16px rgba(37,99,235,0.25)); animation:pulseLogo 2s infinite ease-in-out;">
     </div>
