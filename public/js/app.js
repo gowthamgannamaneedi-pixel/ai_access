@@ -370,7 +370,6 @@ class POSApp {
 
   // --- PRE-LOADER SCREEN ENGINE ---
   showLoader(statusText = 'Initializing Enterprise POS Engine...') {
-    this.loaderStartTime = Date.now();
     const loader = document.getElementById('app-loader');
     const text = document.getElementById('loader-status-text');
     if (text) text.innerText = statusText;
@@ -381,41 +380,56 @@ class POSApp {
     }
   }
 
-  hideLoader(minDelayMs = 1200) {
-    const elapsed = Date.now() - (this.loaderStartTime || Date.now());
-    const remainingDelay = Math.max(0, minDelayMs - elapsed);
-
-    setTimeout(() => {
-      const loader = document.getElementById('app-loader');
-      if (loader) {
-        loader.style.opacity = '0';
-        loader.style.visibility = 'hidden';
-        setTimeout(() => {
-          loader.style.display = 'none';
-        }, 400);
-      }
-    }, remainingDelay);
+  hideLoader() {
+    const loader = document.getElementById('app-loader');
+    if (loader) {
+      loader.style.opacity = '0';
+      loader.style.visibility = 'hidden';
+      setTimeout(() => {
+        loader.style.display = 'none';
+      }, 600);
+    }
   }
 
   // --- AUTHENTICATION & LOGIN PAGE LANDING ---
   async checkAuthentication() {
+    this.showLoader('Initializing QuickBill Enterprise POS Engine...');
+
+    // Smooth status text transitions during pre-loader view
+    setTimeout(() => {
+      const text = document.getElementById('loader-status-text');
+      if (text) text.innerText = 'Securing Encrypted Session...';
+    }, 900);
+
+    setTimeout(() => {
+      const text = document.getElementById('loader-status-text');
+      if (text) text.innerText = 'Preparing Cashier Authentication...';
+    }, 1700);
+
     const isSessionActive = sessionStorage.getItem('qb_active_session') === 'true';
     const token = API.getToken();
     const authView = document.getElementById('auth-view');
     const appView = document.getElementById('app-view');
 
-    if (!isSessionActive || !token) {
-      this.showLoginView();
-      return;
+    let isValidUser = false;
+
+    if (isSessionActive && token) {
+      try {
+        const res = await API.getMe();
+        if (res && res.user) {
+          this.currentUser = res.user;
+          const cashierLabel = document.getElementById('cashier-name-label');
+          if (cashierLabel) cashierLabel.innerText = res.user.name;
+          isValidUser = true;
+        }
+      } catch (err) {
+        console.warn('[Auth Check Error]: Session invalid, redirecting to login...', err.message);
+      }
     }
 
-    try {
-      const res = await API.getMe();
-      if (res && res.user) {
-        this.currentUser = res.user;
-        const cashierLabel = document.getElementById('cashier-name-label');
-        if (cashierLabel) cashierLabel.innerText = res.user.name;
-
+    // Guarantee 2.4 seconds minimum pre-loader display so cashiers see the smooth animation
+    setTimeout(async () => {
+      if (isValidUser) {
         if (authView) authView.style.display = 'none';
         if (appView) appView.style.display = 'block';
 
@@ -426,14 +440,11 @@ class POSApp {
         ]);
         this.fetchAiInsights();
         this.applyTranslations(this.currentLang);
-        this.hideLoader();
       } else {
         this.showLoginView();
       }
-    } catch (err) {
-      console.warn('[Auth Check Error]: Invalid or expired session, redirecting to login...', err.message);
-      this.showLoginView();
-    }
+      this.hideLoader();
+    }, 2400);
   }
 
   showLoginView() {
@@ -451,7 +462,6 @@ class POSApp {
     if (authView) authView.style.display = 'flex';
     if (appView) appView.style.display = 'none';
     this.applyTranslations(this.currentLang);
-    this.hideLoader();
   }
 
   togglePasswordVisibility(inputId, btn) {
