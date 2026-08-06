@@ -53,13 +53,9 @@ app.get(['/api/health', '/health'], (req, res) => {
 });
 
 // Static Files Serving for Local Dev / Standalone
-const publicPath = path.join(__dirname, '..', 'public');
-const clientDistPath = path.join(__dirname, '..', 'client', 'dist');
 const clientPath = path.join(__dirname, '..', 'client');
+const publicPath = path.join(__dirname, '..', 'public');
 
-if (require('fs').existsSync(clientDistPath)) {
-  app.use(express.static(clientDistPath));
-}
 app.use(express.static(clientPath));
 app.use(express.static(publicPath));
 
@@ -70,6 +66,7 @@ app.use((req, res, next) => {
                      url.startsWith('/auth') || 
                      url.startsWith('/products') || 
                      url.startsWith('/sales') || 
+                     url.startsWith('/expenses') || 
                      url.startsWith('/ai');
   if (isApiRoute) {
     return res.status(404).json({ success: false, message: `API Route ${url} not found` });
@@ -79,10 +76,6 @@ app.use((req, res, next) => {
 
 // Single Page Application Fallback
 app.get('*', (req, res) => {
-  const distIndexPath = path.join(clientDistPath, 'index.html');
-  if (require('fs').existsSync(distIndexPath)) {
-    return res.sendFile(distIndexPath);
-  }
   const clientIndexPath = path.join(clientPath, 'index.html');
   if (require('fs').existsSync(clientIndexPath)) {
     return res.sendFile(clientIndexPath);
