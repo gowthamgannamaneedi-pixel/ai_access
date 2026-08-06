@@ -390,9 +390,11 @@ class POSApp {
         if (authView) authView.style.display = 'none';
         if (appView) appView.style.display = 'block';
 
-        await this.loadProducts();
-        await this.refreshDashboard();
-        await this.loadSalesHistory();
+        await Promise.all([
+          this.loadProducts(),
+          this.refreshDashboard(),
+          this.loadSalesHistory()
+        ]);
         this.fetchAiInsights();
         this.applyTranslations(this.currentLang);
       } else {
@@ -402,9 +404,11 @@ class POSApp {
       console.warn('[Auth Verify Notice]:', err.message);
       if (authView) authView.style.display = 'none';
       if (appView) appView.style.display = 'block';
-      await this.loadProducts();
-      await this.refreshDashboard();
-      await this.loadSalesHistory();
+      await Promise.all([
+        this.loadProducts(),
+        this.refreshDashboard(),
+        this.loadSalesHistory()
+      ]);
       this.fetchAiInsights();
       this.applyTranslations(this.currentLang);
     }
@@ -1275,11 +1279,13 @@ class POSApp {
 
   // --- ENTERPRISE BUSINESS ANALYTICS & DASHBOARD ---
   async refreshDashboard() {
-    await this.loadDashboardStats();
-    await this.loadTopSelling('all');
-    await this.loadPnLReport('monthly');
-    await this.loadDeadStock();
-    await this.loadExpiryAlerts();
+    await Promise.all([
+      this.loadDashboardStats(),
+      this.loadTopSelling('all'),
+      this.loadPnLReport('monthly'),
+      this.loadDeadStock(),
+      this.loadExpiryAlerts()
+    ]);
   }
 
   async loadDashboardStats() {
