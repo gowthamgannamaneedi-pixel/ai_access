@@ -1,0 +1,14 @@
+{
+  "name": "quickbill-pos",
+  "version": "1.0.0",
+  "description": "Production-Ready QuickBill POS System with MERN Stack & Google Gemini AI",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "server": "node server/server.js",
+    "dev": "node server/server.js"
+  },
+  "keywords": ["pos", "mern", "express", "mongodb", "gemini-ai", "pwa", "quickbill"],
+  "author": "Antigravity Engineering",
+  "license": "MIT"
+}

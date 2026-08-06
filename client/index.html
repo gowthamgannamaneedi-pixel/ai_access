@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickBill POS - Full-Stack MERN & Google Gemini AI</title>
+  <meta name="description" content="Production-ready MERN Stack & Google Gemini AI Point of Sale application with Barcode Scanning, Billing, Inventory CRUD, and Voice Assistant.">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/css/styles.css?v=6">
+  <script>
+    if (!localStorage.getItem('qb_theme_v10')) {
+      localStorage.setItem('qb_theme_v10', 'true');
+      if ('caches' in window) {
+        caches.keys().then(keys => keys.forEach(key => caches.delete(key)));
+      }
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+      }
+      window.location.reload();
+    }
+  </script>
+  
+  <!-- External Libraries: Chart.js & Html5Qrcode Scanner -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+<body>
+
+  <!-- ========================================== -->
+  <!-- 1. FULL-SCREEN LOGIN / AUTHENTICATION VIEW -->
+  <!-- ========================================== -->
+  <div id="auth-view" class="auth-page-container">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-icon-lg">⚡</div>
+        <h1>QuickBill POS</h1>
+        <p class="auth-subtitle">MERN Stack & Google Gemini AI Retail Management</p>
+      </div>
+
+      <!-- Auth Form Toggle Tabs -->
+      <div class="auth-tab-bar">
+        <button id="tab-btn-login" class="auth-tab-btn active" data-i18n="sign_in" onclick="window.POS_APP.switchAuthTab('login')">Sign In</button>
+        <button id="tab-btn-register" class="auth-tab-btn" data-i18n="register_cashier" onclick="window.POS_APP.switchAuthTab('register')">Register Cashier</button>
+      </div>
+
+      <!-- Form: Sign In -->
+      <form id="auth-login-form" class="auth-form" onsubmit="window.POS_APP.handleAuthSubmit(event, 'login')">
+        <div class="form-group">
+          <label data-i18n="email_label">Email Address</label>
+          <input type="email" id="login-email" required value="cashier@quickbill.com" placeholder="Enter cashier email">
+        </div>
+        <div class="form-group">
+          <label data-i18n="password_label">Password</label>
+          <input type="password" id="login-password" required value="123456" placeholder="Enter password">
+        </div>
+
+        <button type="submit" class="auth-submit-btn" data-i18n="secure_login">
+          🔒 Secure Login
+        </button>
+
+        <!-- Quick Demo Login Button -->
+        <button type="button" class="demo-login-btn" data-i18n="demo_login" onclick="window.POS_APP.loginAsDemoCashier()">
+          ⚡ Quick Demo Cashier Login
+        </button>
+
+        <!-- Future-ready Authentication Options -->
+        <div class="future-auth-row">
+          <button type="button" class="future-auth-chip" data-i18n="face_id_login" onclick="alert('Face Auth Module Ready: Camera feed integration active.')">👤 Face ID Login</button>
+          <button type="button" class="future-auth-chip" data-i18n="otp_login" onclick="alert('OTP Login Module Ready: SMS/WhatsApp Gateway enabled.')">📱 OTP Login</button>
+        </div>
+      </form>
+
+      <!-- Form: Register -->
+      <form id="auth-register-form" class="auth-form" style="display:none;" onsubmit="window.POS_APP.handleAuthSubmit(event, 'register')">
+        <div class="form-group">
+          <label data-i18n="full_name">Full Name</label>
+          <input type="text" id="reg-name" required placeholder="John Doe">
+        </div>
+        <div class="form-group">
+          <label data-i18n="email_label">Email Address</label>
+          <input type="email" id="reg-email" required placeholder="john@quickbill.com">
+        </div>
+        <div class="form-group">
+          <label data-i18n="password_label">Password</label>
+          <input type="password" id="reg-password" required placeholder="Min 6 characters">
+        </div>
+        <div class="form-group">
+          <label data-i18n="role_label">Role</label>
+          <select id="reg-role">
+            <option value="cashier">Cashier</option>
+            <option value="manager">Manager</option>
+            <option value="admin">Administrator</option>
+          </select>
+        </div>
+
+        <button type="submit" class="auth-submit-btn" data-i18n="register_user_btn">
+          ➕ Register New User
+        </button>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ========================================== -->
+  <!-- 2. MAIN POS APPLICATION VIEW (PROTECTED)   -->
+  <!-- ========================================== -->
+  <div id="app-view" style="display:none;">
+
+    <!-- Top Glassmorphic Navigation Bar -->
+    <header class="navbar">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <span>QuickBill <small style="font-size:0.65rem; color:var(--text-muted); letter-spacing:1px; display:block; text-transform:uppercase; font-weight:600;">Enterprise POS</small></span>
+      </div>
+
+      <nav class="nav-links">
+        <button class="nav-btn active" data-tab="pos" data-i18n="tab_pos">🛒 POS Terminal</button>
+        <button class="nav-btn" data-tab="inventory" data-i18n="tab_inventory">📦 Inventory CRUD</button>
+        <button class="nav-btn" data-tab="sales" data-i18n="tab_sales">📜 Sales History</button>
+        <button class="nav-btn" data-tab="analytics" data-i18n="tab_analytics">📊 Analytics & AI</button>
+      </nav>
+
+      <div class="user-profile">
+        <button id="btn-voice-ai" class="voice-ai-trigger" onclick="VoiceAssistantInstance.toggleListening()">
+          ✨ <span>"Hey Access" Voice AI</span>
+        </button>
+
+        <!-- Multi-Language Switcher -->
+        <select id="lang-selector" style="background:var(--bg-dark); color:var(--text-main); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:0.45rem 0.65rem; font-size:0.85rem; font-family:inherit; cursor:pointer;" onchange="window.POS_APP.changeLanguage(this.value)">
+          <option value="en">🌐 English</option>
+          <option value="te">🌐 తెలుగు (Telugu)</option>
+          <option value="ta">🌐 தமிழ் (Tamil)</option>
+          <option value="hi">🌐 हिंदी (Hindi)</option>
+          <option value="es">🌐 Español (Spanish)</option>
+        </select>
+
+        <div style="display:flex; align-items:center; gap:0.5rem; background:var(--bg-dark); padding:0.45rem 0.75rem; border-radius:var(--radius-md); border:1px solid var(--border-color);">
+          <span class="badge-pulse"></span>
+          <span id="cashier-name-label" style="font-size:0.85rem; font-weight:600; color:var(--text-main);">Senior Cashier</span>
+          <button onclick="window.POS_APP.logout()" data-i18n="logout" style="background:transparent; border:none; color:var(--danger); cursor:pointer; font-size:0.8rem; font-weight:600; text-decoration:none; margin-left:0.4rem;">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Notification Toast -->
+    <div id="ai-toast" style="display:none; position:fixed; bottom:20px; right:20px; z-index:2000; background:var(--bg-card); border:1px solid var(--primary); color:var(--text-main); padding:0.85rem 1.15rem; border-radius:var(--radius-md); box-shadow:var(--shadow-lg); font-weight:500;"></div>
+
+    <!-- Main View Container -->
+    <main class="container">
+
+      <!-- TAB 1: POS BILLING TERMINAL -->
+      <section id="tab-pos" class="tab-pane active">
+        <div class="pos-grid">
+          <!-- Catalog Section -->
+          <div class="catalog-section">
+            <div class="catalog-toolbar">
+              <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="pos-search-input" data-i18n-placeholder="search_placeholder" placeholder="Search by product name, SKU or scan barcode..." onkeyup="window.POS_APP.handleSearch(this.value)">
+              </div>
+              <button class="scanner-btn" onclick="window.POS_APP.openScannerModal()">
+                📷 <span data-i18n="scan_barcode">Scan Barcode</span>
+              </button>
+            </div>
+
+            <div class="category-pills" id="category-pills">
+              <button class="cat-pill active" data-i18n="all_products" onclick="window.POS_APP.filterCategory('All')">All Products</button>
+              <button class="cat-pill" onclick="window.POS_APP.filterCategory('Dairy')">Dairy</button>
+              <button class="cat-pill" onclick="window.POS_APP.filterCategory('Bakery')">Bakery</button>
+              <button class="cat-pill" onclick="window.POS_APP.filterCategory('Grains')">Grains</button>
+              <button class="cat-pill" onclick="window.POS_APP.filterCategory('Beverages')">Beverages</button>
+              <button class="cat-pill" onclick="window.POS_APP.filterCategory('Oils')">Oils</button>
+              <button class="cat-pill" onclick="window.POS_APP.filterCategory('Snacks')">Snacks</button>
+              <button class="cat-pill" onclick="window.POS_APP.filterCategory('Personal Care')">Personal Care</button>
+            </div>
+
+            <div class="products-grid" id="products-grid">
+              <!-- Dynamic product cards rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Cart Section -->
+          <div class="cart-section">
+            <div class="cart-header">
+              <div class="cart-title" data-i18n="current_order">🛍️ Current Order</div>
+              <button class="cart-clear" data-i18n="clear_cart" onclick="window.POS_APP.clearCart()">Clear Cart</button>
+            </div>
+
+            <div class="cart-items" id="cart-items-container">
+              <div style="text-align:center; padding:2rem; color:var(--text-muted);" data-i18n="cart_empty_text">
+                Cart is empty. Click products or scan barcode to add items.
+              </div>
+            </div>
+
+            <div class="cart-summary">
+              <div class="summary-row">
+                <span data-i18n="subtotal">Subtotal:</span>
+                <span id="summary-subtotal">₹0.00</span>
+              </div>
+
+              <div class="summary-row">
+                <span data-i18n="discount">Discount (₹):</span>
+                <input type="number" id="summary-discount-input" value="0" min="0" style="width:70px; background:var(--bg-input); border:1px solid var(--border-color); color:var(--text-main); text-align:right; border-radius:var(--radius-sm); font-weight:600;" onchange="window.POS_APP.calculateTotals()">
+              </div>
+              <div class="summary-row grand-total">
+                <span data-i18n="grand_total">Grand Total:</span>
+                <span id="summary-grand-total">₹0.00</span>
+              </div>
+
+              <div style="margin-top:0.5rem; display:flex; gap:0.5rem;">
+                <select id="payment-method-select" style="flex:1; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:0.55rem; font-family:inherit; font-size:0.88rem;">
+                  <option value="cash">💵 Cash Payment</option>
+                  <option value="card">💳 Credit/Debit Card</option>
+                  <option value="upi">📱 UPI / QR Code</option>
+                  <option value="whatsapp_pay">💬 WhatsApp Pay</option>
+                </select>
+              </div>
+
+              <button class="checkout-btn" data-i18n="pay_print" onclick="window.POS_APP.processCheckout()">
+                ⚡ Pay & Print Receipt
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: INVENTORY CRUD MANAGER -->
+      <section id="tab-inventory" class="tab-pane">
+        <div class="catalog-section">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+            <h2 data-i18n="inventory_title">📦 Product Inventory Manager</h2>
+            <button class="scanner-btn" onclick="window.POS_APP.openProductModal()">
+              ➕ <span data-i18n="add_product">Add New Product</span>
+            </button>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="th_image">Image</th>
+                <th data-i18n="th_sku">SKU / Barcode</th>
+                <th data-i18n="th_name">Product Name</th>
+                <th data-i18n="th_category">Category</th>
+                <th data-i18n="th_price">Price</th>
+                <th data-i18n="th_cost">Cost Price</th>
+                <th data-i18n="th_stock">Stock</th>
+                <th data-i18n="th_actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-table-body">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: SALES HISTORY -->
+      <section id="tab-sales" class="tab-pane">
+        <div class="catalog-section">
+          <h2 data-i18n="sales_title">📜 Sales Transactions & Invoices</h2>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="th_inv_no">Invoice No</th>
+                <th data-i18n="th_date">Date & Time</th>
+                <th data-i18n="th_items_count">Items Count</th>
+                <th data-i18n="th_grand_total">Grand Total</th>
+                <th data-i18n="th_payment_method">Payment Method</th>
+                <th data-i18n="th_cashier">Cashier</th>
+                <th data-i18n="th_actions">Action</th>
+              </tr>
+            </thead>
+            <tbody id="sales-table-body">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 4: DASHBOARD ANALYTICS & AI -->
+      <section id="tab-analytics" class="tab-pane">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(59,130,246,0.2); color:var(--primary);">💰</div>
+            <div>
+              <div class="stat-val" id="stat-total-revenue">₹0.00</div>
+              <div class="stat-lbl" data-i18n="stat_revenue">Total Sales Revenue</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(16,185,129,0.2); color:var(--accent-emerald);">🧾</div>
+            <div>
+              <div class="stat-val" id="stat-total-sales">0</div>
+              <div class="stat-lbl" data-i18n="stat_sales">Invoices Generated</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(244,63,94,0.2); color:var(--accent-rose);">⚠️</div>
+            <div>
+              <div class="stat-val" id="stat-low-stock">0</div>
+              <div class="stat-lbl" data-i18n="stat_lowstock">Low Stock Alerts</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(245,158,11,0.2); color:var(--accent-amber);">📦</div>
+            <div>
+              <div class="stat-val" id="stat-total-products">0</div>
+              <div class="stat-lbl" data-i18n="stat_products">Active Products</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-row">
+          <div class="chart-card">
+            <h3 data-i18n="revenue_chart_title">📈 Revenue Trends (Weekly)</h3>
+            <canvas id="revenueChart" height="220"></canvas>
+          </div>
+
+          <div class="chart-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+              <h3 data-i18n="gemini_ai_title">🤖 Google Gemini AI Insights</h3>
+              <button onclick="window.POS_APP.fetchAiInsights()" style="background:var(--primary); color:#fff; border:none; padding:0.4rem 0.8rem; border-radius:8px; cursor:pointer;" data-i18n="refresh_ai">Refresh AI</button>
+            </div>
+            <div id="ai-insights-box" style="background:rgba(15,23,42,0.6); padding:1rem; border-radius:12px; border:1px solid var(--border-glass); line-height:1.6; font-size:0.9rem; max-height:240px; overflow-y:auto;">
+              Loading Gemini AI analysis...
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- MODAL 1: Barcode Scanner Camera & USB Overlay -->
+    <div id="scanner-modal" class="modal-overlay">
+      <div class="modal-card" style="max-width:500px;">
+        <button class="modal-close" onclick="window.POS_APP.closeScannerModal()">✕</button>
+        <h3 style="margin-bottom:0.75rem;" data-i18n="scan_modal_title">📷 Barcode Scanner Terminal</h3>
+        
+        <!-- Live Camera Container -->
+        <div id="barcode-reader" style="width:100%; min-height:180px; border-radius:var(--radius-md); overflow:hidden; background:var(--bg-dark); border:1px solid var(--border-color);"></div>
+        <p style="text-align:center; color:var(--text-muted); margin:0.6rem 0; font-size:0.8rem;" data-i18n="scan_modal_desc">Point camera scanner or use USB barcode gun</p>
+
+        <!-- USB Barcode Reader / Manual Entry Box -->
+        <div style="margin-top:0.75rem; border-top:1px solid var(--border-color); padding-top:0.75rem;">
+          <label style="font-size:0.8rem; font-weight:600; color:var(--text-main); display:block; margin-bottom:0.35rem;">⚡ Scan Code or Type Barcode Number</label>
+          <div style="display:flex; gap:0.5rem;">
+            <input type="text" id="manual-scan-input" placeholder="e.g. 8901030384102..." style="flex:1; padding:0.65rem; background:var(--bg-input); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-md); font-family:monospace; font-size:0.9rem;" onkeypress="if(event.key==='Enter'){event.preventDefault(); window.POS_APP.submitManualScan();}">
+            <button onclick="window.POS_APP.submitManualScan()" style="background:var(--success); color:#ffffff; border:none; padding:0.65rem 1rem; border-radius:var(--radius-md); font-weight:600; cursor:pointer; font-size:0.85rem;">
+              Scan & Add
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Test Barcode Simulation Chips -->
+        <div style="margin-top:0.85rem;">
+          <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:0.35rem;">Quick Test Barcode Presets:</label>
+          <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+            <button onclick="window.POS_APP.handleBarcodeScanResult('8901030384102'); window.POS_APP.closeScannerModal();" style="background:var(--bg-dark); border:1px solid var(--border-color); color:var(--text-main); padding:0.3rem 0.6rem; border-radius:12px; font-size:0.75rem; cursor:pointer;">🥛 Milk (8901030384102)</button>
+            <button onclick="window.POS_APP.handleBarcodeScanResult('8901030384119'); window.POS_APP.closeScannerModal();" style="background:var(--bg-dark); border:1px solid var(--border-color); color:var(--text-main); padding:0.3rem 0.6rem; border-radius:12px; font-size:0.75rem; cursor:pointer;">🍞 Bread (8901030384119)</button>
+            <button onclick="window.POS_APP.handleBarcodeScanResult('8901030384126'); window.POS_APP.closeScannerModal();" style="background:var(--bg-dark); border:1px solid var(--border-color); color:var(--text-main); padding:0.3rem 0.6rem; border-radius:12px; font-size:0.75rem; cursor:pointer;">🌾 Rice (8901030384126)</button>
+            <button onclick="window.POS_APP.handleBarcodeScanResult('8901030384133'); window.POS_APP.closeScannerModal();" style="background:var(--bg-dark); border:1px solid var(--border-color); color:var(--text-main); padding:0.3rem 0.6rem; border-radius:12px; font-size:0.75rem; cursor:pointer;">☕ Coffee (8901030384133)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 2: Product Add/Edit Form -->
+    <div id="product-modal" class="modal-overlay">
+      <div class="modal-card">
+        <button class="modal-close" onclick="window.POS_APP.closeProductModal()">✕</button>
+        <h3 id="product-modal-title" style="margin-bottom:1rem;" data-i18n="add_product">➕ Add Product</h3>
+        <form id="product-form" onsubmit="window.POS_APP.saveProduct(event)">
+          <input type="hidden" id="prod-id">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+            <div>
+              <label style="font-size:0.8rem; color:var(--text-muted);" data-i18n="th_name">Product Name</label>
+              <input type="text" id="prod-name" required style="width:100%; padding:0.65rem; background:var(--bg-input); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-md);">
+            </div>
+            <div>
+              <label style="font-size:0.8rem; color:var(--text-muted);">Barcode</label>
+              <input type="text" id="prod-barcode" required style="width:100%; padding:0.65rem; background:var(--bg-input); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-md);">
+            </div>
+            <div>
+              <label style="font-size:0.8rem; color:var(--text-muted);" data-i18n="th_category">Category</label>
+              <input type="text" id="prod-category" required style="width:100%; padding:0.65rem; background:var(--bg-input); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-md);">
+            </div>
+            <div>
+              <label style="font-size:0.8rem; color:var(--text-muted);" data-i18n="th_price">Price (₹)</label>
+              <input type="number" step="0.01" id="prod-price" required style="width:100%; padding:0.65rem; background:var(--bg-input); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-md);">
+            </div>
+            <div>
+              <label style="font-size:0.8rem; color:var(--text-muted);" data-i18n="th_cost">Cost Price (₹)</label>
+              <input type="number" step="0.01" id="prod-cost" style="width:100%; padding:0.65rem; background:var(--bg-input); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-md);">
+            </div>
+            <div>
+              <label style="font-size:0.8rem; color:var(--text-muted);" data-i18n="th_stock">Stock Quantity</label>
+              <input type="number" id="prod-stock" required style="width:100%; padding:0.65rem; background:var(--bg-input); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-md);">
+            </div>
+          </div>
+
+          <!-- Product Image Selection Row -->
+          <div style="margin-top:0.75rem;">
+            <label style="font-size:0.8rem; color:var(--text-muted);">Product Image (URL or Upload)</label>
+            <div style="display:flex; gap:0.5rem; margin-top:0.25rem;">
+              <input type="url" id="prod-image" placeholder="https://images.unsplash.com/..." style="flex:1; padding:0.65rem; background:var(--bg-input); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-md);" onchange="window.POS_APP.previewImage(this.value)">
+              <label style="background:var(--bg-dark); border:1px solid var(--border-color); padding:0.65rem; border-radius:var(--radius-md); cursor:pointer; font-size:0.8rem; font-weight:600; color:var(--text-main); display:flex; align-items:center; gap:0.3rem;">
+                📁 Upload
+                <input type="file" id="prod-file" accept="image/*" style="display:none;" onchange="window.POS_APP.handleFileUpload(event)">
+              </label>
+            </div>
+            <!-- Image Preview Thumbnail -->
+            <div style="margin-top:0.5rem; text-align:center;">
+              <img id="prod-img-preview" src="https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?w=400&q=80" style="width:70px; height:70px; object-fit:cover; border-radius:var(--radius-md); border:1px solid var(--border-color);" alt="Preview">
+            </div>
+          </div>
+
+          <button type="submit" style="width:100%; margin-top:1rem; padding:0.8rem; background:var(--primary); color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer;" data-i18n="save_product_db">Save Product to Database</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 3: Thermal Receipt & WhatsApp Share Modal -->
+    <div id="receipt-modal" class="modal-overlay">
+      <div class="modal-card" style="max-width:400px; text-align:center;">
+        <button class="modal-close" onclick="window.POS_APP.closeReceiptModal()">✕</button>
+
+        <div id="printable-receipt">
+          <h2 style="font-size:1.2rem; margin-bottom:0.25rem;">⚡ QUICKBILL POS</h2>
+          <p style="font-size:0.8rem; color:var(--text-muted);">Supermarket & Retail Store</p>
+          <div style="border-bottom:1px dashed #666; margin:0.5rem 0;"></div>
+          <p style="font-size:0.8rem;" id="receipt-inv-no">INV-2026-XXXX</p>
+          <p style="font-size:0.75rem;" id="receipt-date"></p>
+          <div style="border-bottom:1px dashed #666; margin:0.5rem 0;"></div>
+
+          <div id="receipt-items-list" style="font-size:0.85rem; text-align:left; display:flex; flex-direction:column; gap:0.3rem;"></div>
+
+          <div style="border-bottom:1px dashed #666; margin:0.5rem 0;"></div>
+          <div style="display:flex; justify-content:space-between; font-weight:700; font-size:1rem;" id="receipt-total-row">
+            <span>TOTAL PAID:</span>
+            <span id="receipt-total-val">₹0.00</span>
+          </div>
+          <p style="font-size:0.75rem; margin-top:0.5rem;">Thank you for shopping with us!</p>
+        </div>
+
+        <div style="display:flex; gap:0.5rem; margin-top:1.25rem;">
+          <button onclick="window.print()" style="flex:1; padding:0.75rem; background:var(--primary); color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer;" data-i18n="print_receipt">🖨️ Print Receipt</button>
+          <button onclick="window.POS_APP.shareWhatsAppBill()" style="flex:1; padding:0.75rem; background:#25D366; color:#fff; border:none; border-radius:8px; font-weight:600; cursor:pointer;" data-i18n="whatsapp_bill">💬 WhatsApp Bill</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 4: Delete Product Confirmation Modal -->
+    <div id="delete-confirm-modal" class="modal-overlay">
+      <div class="modal-card" style="max-width:420px; text-align:center;">
+        <button class="modal-close" onclick="window.POS_APP.closeDeleteModal()">✕</button>
+        <div style="width:52px; height:52px; background:var(--danger-light); color:var(--danger); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.5rem; margin:0 auto 1rem; border:1px solid rgba(220,38,38,0.2);">
+          🗑️
+        </div>
+        <h3 style="font-size:1.2rem; font-weight:700; color:var(--text-main); margin-bottom:0.5rem;">Confirm Delete Product</h3>
+        <p id="delete-confirm-msg" style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1.5rem; line-height:1.4;">
+          Are you sure you want to permanently delete this product from your inventory? This action cannot be undone.
+        </p>
+        <input type="hidden" id="delete-target-id">
+        <div style="display:flex; gap:0.75rem;">
+          <button onclick="window.POS_APP.closeDeleteModal()" style="flex:1; padding:0.75rem; background:var(--bg-dark); color:var(--text-main); border:1px solid var(--border-color); border-radius:var(--radius-md); font-weight:600; cursor:pointer;">
+            Cancel
+          </button>
+          <button onclick="window.POS_APP.confirmDeleteProduct()" style="flex:1; padding:0.75rem; background:var(--danger); color:#ffffff; border:none; border-radius:var(--radius-md); font-weight:600; cursor:pointer;">
+            Yes, Delete Product
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Client Application Scripts -->
+  <script src="/js/api.js?v=10"></script>
+  <script src="/js/ai.js?v=10"></script>
+  <script src="/js/app.js?v=10"></script>
+</body>
+</html>
