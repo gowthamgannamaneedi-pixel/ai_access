@@ -123,6 +123,11 @@
       </nav>
 
       <div class="user-profile">
+        <!-- Offline Sync Status Badge -->
+        <div id="offline-sync-badge" style="background:#F0FDF4; border:1px solid rgba(22, 163, 74, 0.3); color:#16A34A; padding:0.45rem 0.75rem; border-radius:var(--radius-md); font-size:0.8rem; font-weight:600; display:flex; align-items:center; gap:0.35rem; cursor:pointer;" onclick="window.QuickBillOfflineStore.syncPendingSales()">
+          🟢 <span>Online</span>
+        </div>
+
         <!-- Theme Toggle Button -->
         <button id="btn-theme-toggle" class="voice-ai-trigger" onclick="window.POS_APP.toggleTheme()" style="background:var(--bg-dark); border:1px solid var(--border-color); color:var(--text-main);">
           <span id="theme-icon">🌙</span> <span id="theme-label">Dark</span>
@@ -287,55 +292,130 @@
         </div>
       </section>
 
-      <!-- TAB 4: DASHBOARD ANALYTICS & AI -->
+      <!-- TAB 4: DASHBOARD ANALYTICS & BUSINESS INSIGHTS -->
       <section id="tab-analytics" class="tab-pane">
+        
+        <!-- Enterprise KPI Summary Grid -->
         <div class="stats-grid">
           <div class="stat-card">
             <div class="stat-icon" style="background:rgba(59,130,246,0.2); color:var(--primary);">💰</div>
             <div>
               <div class="stat-val" id="stat-total-revenue">₹0.00</div>
-              <div class="stat-lbl" data-i18n="stat_revenue">Total Sales Revenue</div>
+              <div class="stat-lbl">Total Revenue</div>
             </div>
           </div>
           <div class="stat-card">
-            <div class="stat-icon" style="background:rgba(16,185,129,0.2); color:var(--accent-emerald);">🧾</div>
+            <div class="stat-icon" style="background:rgba(16,185,129,0.2); color:var(--success);">⚡</div>
             <div>
-              <div class="stat-val" id="stat-total-sales">0</div>
-              <div class="stat-lbl" data-i18n="stat_sales">Invoices Generated</div>
+              <div class="stat-val" id="stat-today-revenue">₹0.00</div>
+              <div class="stat-lbl">Today's Sales (<span id="stat-today-orders">0</span> orders)</div>
             </div>
           </div>
           <div class="stat-card">
-            <div class="stat-icon" style="background:rgba(244,63,94,0.2); color:var(--accent-rose);">⚠️</div>
+            <div class="stat-icon" style="background:rgba(168,85,247,0.2); color:#A855F7;">📈</div>
+            <div>
+              <div class="stat-val" id="stat-net-profit">₹0.00</div>
+              <div class="stat-lbl">Net Profit (<span id="stat-margin-pct">0%</span> Margin)</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(244,63,94,0.2); color:var(--danger);">⚠️</div>
             <div>
               <div class="stat-val" id="stat-low-stock">0</div>
-              <div class="stat-lbl" data-i18n="stat_lowstock">Low Stock Alerts</div>
+              <div class="stat-lbl">Low / Critical Stock Alerts</div>
             </div>
           </div>
           <div class="stat-card">
-            <div class="stat-icon" style="background:rgba(245,158,11,0.2); color:var(--accent-amber);">📦</div>
+            <div class="stat-icon" style="background:rgba(245,158,11,0.2); color:var(--warning);">📅</div>
             <div>
-              <div class="stat-val" id="stat-total-products">0</div>
-              <div class="stat-lbl" data-i18n="stat_products">Active Products</div>
+              <div class="stat-val" id="stat-expiring-count">0</div>
+              <div class="stat-lbl">Expiring Items (30 Days)</div>
             </div>
           </div>
         </div>
 
-        <div class="charts-row">
+        <div class="charts-row" style="margin-bottom:1.25rem;">
+          <!-- Interactive Sales Trend Chart -->
           <div class="chart-card">
-            <h3 data-i18n="revenue_chart_title">📈 Revenue Trends (Weekly)</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+              <h3>📈 Sales & Revenue Trends</h3>
+              <select id="trend-metric-select" onchange="window.POS_APP.updateTrendsChart(this.value)" style="background:var(--bg-dark); color:var(--text-main); border:1px solid var(--border-color); border-radius:6px; padding:0.3rem 0.6rem; font-size:0.8rem; outline:none;">
+                <option value="revenue">Revenue (₹)</option>
+                <option value="orders">Orders Count</option>
+                <option value="profit">Estimated Profit (₹)</option>
+              </select>
+            </div>
             <canvas id="revenueChart" height="220"></canvas>
           </div>
 
+          <!-- Top Selling Products Widget -->
           <div class="chart-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-              <h3 data-i18n="gemini_ai_title">🤖 Google Gemini AI Insights</h3>
-              <button onclick="window.POS_APP.fetchAiInsights()" style="background:var(--primary); color:#fff; border:none; padding:0.4rem 0.8rem; border-radius:8px; cursor:pointer;" data-i18n="refresh_ai">Refresh AI</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+              <h3>🏆 Top Selling Products</h3>
+              <select id="top-selling-period" onchange="window.POS_APP.loadTopSelling(this.value)" style="background:var(--bg-dark); color:var(--text-main); border:1px solid var(--border-color); border-radius:6px; padding:0.3rem 0.6rem; font-size:0.8rem; outline:none;">
+                <option value="all">All Time</option>
+                <option value="today">Today</option>
+                <option value="week">This Week</option>
+                <option value="month">This Month</option>
+                <option value="year">This Year</option>
+              </select>
             </div>
-            <div id="ai-insights-box" style="background:rgba(15,23,42,0.6); padding:1rem; border-radius:12px; border:1px solid var(--border-glass); line-height:1.6; font-size:0.9rem; max-height:240px; overflow-y:auto;">
-              Loading Gemini AI analysis...
+            <div id="top-selling-list" style="display:flex; flex-direction:column; gap:0.6rem; max-height:230px; overflow-y:auto; padding-right:0.25rem;">
+              <!-- Rendered dynamically -->
             </div>
           </div>
         </div>
+
+        <!-- Profit & Loss (P&L) & Dead Stock Analysis Row -->
+        <div class="charts-row">
+          <!-- Profit & Loss Dashboard -->
+          <div class="chart-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+              <h3>💰 Profit & Loss (P&L) Report</h3>
+              <div style="display:flex; gap:0.5rem;">
+                <select id="pnl-period-select" onchange="window.POS_APP.loadPnLReport(this.value)" style="background:var(--bg-dark); color:var(--text-main); border:1px solid var(--border-color); border-radius:6px; padding:0.3rem 0.6rem; font-size:0.8rem;">
+                  <option value="monthly">Monthly</option>
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="yearly">Yearly</option>
+                </select>
+                <button onclick="window.POS_APP.openExpenseModal()" style="background:var(--primary); color:#fff; border:none; padding:0.3rem 0.6rem; border-radius:6px; font-size:0.8rem; font-weight:600; cursor:pointer;">+ Log Expense</button>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.75rem; text-align:center;">
+              <div style="background:var(--bg-dark); padding:0.75rem; border-radius:8px; border:1px solid var(--border-color);">
+                <div style="font-size:0.75rem; color:var(--text-muted);">Gross Revenue</div>
+                <div style="font-size:1.1rem; font-weight:700; color:var(--text-main);" id="pnl-revenue">₹0.00</div>
+              </div>
+              <div style="background:var(--bg-dark); padding:0.75rem; border-radius:8px; border:1px solid var(--border-color);">
+                <div style="font-size:0.75rem; color:var(--text-muted);">Cost of Goods (COGS)</div>
+                <div style="font-size:1.1rem; font-weight:700; color:var(--danger);" id="pnl-cogs">₹0.00</div>
+              </div>
+              <div style="background:var(--bg-dark); padding:0.75rem; border-radius:8px; border:1px solid var(--border-color);">
+                <div style="font-size:0.75rem; color:var(--text-muted);">Operating Expenses</div>
+                <div style="font-size:1.1rem; font-weight:700; color:var(--warning);" id="pnl-expenses">₹0.00</div>
+              </div>
+            </div>
+
+            <div style="margin-top:0.75rem; padding:0.75rem; background:var(--success-light); border:1px solid rgba(22,163,74,0.3); border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-weight:600; font-size:0.9rem; color:var(--success);">Net Operating Profit:</span>
+              <span style="font-weight:700; font-size:1.2rem; color:var(--success);" id="pnl-net-profit">₹0.00</span>
+            </div>
+          </div>
+
+          <!-- Dead Stock Analysis -->
+          <div class="chart-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+              <h3>📉 Dead Stock Analysis</h3>
+              <span style="font-size:0.8rem; color:var(--danger); font-weight:700;" id="dead-stock-locked">Locked: ₹0.00</span>
+            </div>
+            <div id="dead-stock-list" style="display:flex; flex-direction:column; gap:0.5rem; max-height:180px; overflow-y:auto; padding-right:0.25rem;">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
       </section>
 
     </main>
@@ -405,6 +485,14 @@
             <div>
               <label style="font-size:0.8rem; color:var(--text-muted);" data-i18n="th_stock">Stock Quantity</label>
               <input type="number" id="prod-stock" required style="width:100%; padding:0.65rem; background:var(--bg-input); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-md);">
+            </div>
+            <div>
+              <label style="font-size:0.8rem; color:var(--text-muted);">Min Stock Alert Threshold</label>
+              <input type="number" id="prod-min-stock" value="5" style="width:100%; padding:0.65rem; background:var(--bg-input); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-md);">
+            </div>
+            <div>
+              <label style="font-size:0.8rem; color:var(--text-muted);">Expiry Date 📅</label>
+              <input type="date" id="prod-expiry" style="width:100%; padding:0.65rem; background:var(--bg-input); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-md);">
             </div>
           </div>
 
@@ -500,9 +588,41 @@
     </div>
   </div>
 
+  <!-- LOG EXPENSE MODAL -->
+  <div id="modal-expense" class="modal-overlay">
+    <div class="modal-card" style="max-width:420px;">
+      <button class="modal-close" onclick="window.POS_APP.closeExpenseModal()">✕</button>
+      <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:0.5rem; color:var(--text-main);">➕ Log Store Operating Expense</h3>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Log operational expenses (Rent, Utilities, Supplies) to update P&L Net Profit.</p>
+      
+      <form onsubmit="window.POS_APP.handleExpenseSubmit(event)">
+        <div class="form-group" style="margin-bottom:0.75rem;">
+          <label style="font-size:0.8rem; color:var(--text-muted);">Expense Title</label>
+          <input type="text" id="expense-title" required placeholder="e.g., Store Electricity Bill" style="width:100%; padding:0.65rem; background:var(--bg-input); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-md);">
+        </div>
+        <div class="form-group" style="margin-bottom:0.75rem;">
+          <label style="font-size:0.8rem; color:var(--text-muted);">Amount (₹)</label>
+          <input type="number" id="expense-amount" step="0.01" required placeholder="2500" style="width:100%; padding:0.65rem; background:var(--bg-input); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-md);">
+        </div>
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label style="font-size:0.8rem; color:var(--text-muted);">Category</label>
+          <select id="expense-category" style="width:100%; padding:0.65rem; background:var(--bg-input); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-md);">
+            <option value="Utilities">Utilities & Electricity</option>
+            <option value="Rent">Rent & Lease</option>
+            <option value="Supplies">Store Supplies & Packaging</option>
+            <option value="Salaries">Staff Salaries</option>
+            <option value="General">General Expense</option>
+          </select>
+        </div>
+        <button type="submit" style="width:100%; padding:0.8rem; background:var(--primary); color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer;">Save Operating Expense</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Client Application Scripts -->
-  <script src="/js/api.js?v=10"></script>
-  <script src="/js/ai.js?v=10"></script>
-  <script src="/js/app.js?v=10"></script>
+  <script src="/js/api.js?v=11"></script>
+  <script src="/js/offline-sync.js?v=11"></script>
+  <script src="/js/ai.js?v=11"></script>
+  <script src="/js/app.js?v=11"></script>
 </body>
 </html>

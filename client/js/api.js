@@ -101,7 +101,7 @@ const API = {
   register: (userData) => API.request('/auth/register', 'POST', userData),
   getMe: () => API.request('/auth/me'),
 
-  // Product endpoints
+  // Product & Expiry endpoints
   getProducts: (search = '', category = 'All') => 
     API.request(`/products?search=${encodeURIComponent(search)}&category=${encodeURIComponent(category)}`),
   getProductByBarcode: (barcode) => API.request(`/products/barcode/${barcode}`),
@@ -109,11 +109,20 @@ const API = {
   createProduct: (productData) => API.request('/products', 'POST', productData),
   updateProduct: (id, productData) => API.request(`/products/${id}`, 'PUT', productData),
   deleteProduct: (id) => API.request(`/products/${id}`, 'DELETE'),
+  getExpiryAlerts: () => API.request('/products/expiry-alerts'),
+  getDeadStock: () => API.request('/products/dead-stock'),
 
-  // Sales endpoints
+  // Sales & Analytics endpoints
   createSale: (saleData) => API.request('/sales', 'POST', saleData),
   getSales: () => API.request('/sales'),
   getDashboardStats: () => API.request('/sales/dashboard-stats'),
+  getTopSelling: (period = 'all') => API.request(`/sales/top-selling?period=${period}`),
+  getPnLReport: (period = 'monthly') => API.request(`/sales/pnl-report?period=${period}`),
+  getSalesTrends: () => API.request('/sales/trends'),
+
+  // Expense endpoints
+  getExpenses: () => API.request('/expenses'),
+  createExpense: (expenseData) => API.request('/expenses', 'POST', expenseData),
 
   // AI & Voice endpoints
   sendVoiceCommand: (transcript) => API.request('/ai/voice', 'POST', { transcript }),

@@ -26,6 +26,8 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
 // Dual Route Registrations (Supports Vercel serverless /api and direct endpoints)
+const expenseRoutes = require('./routes/expenseRoutes');
+
 app.use('/api/auth', authRoutes);
 app.use('/auth', authRoutes);
 
@@ -34,6 +36,9 @@ app.use('/products', productRoutes);
 
 app.use('/api/sales', saleRoutes);
 app.use('/sales', saleRoutes);
+
+app.use('/api/expenses', expenseRoutes);
+app.use('/expenses', expenseRoutes);
 
 app.use('/api/ai', aiRoutes);
 app.use('/ai', aiRoutes);

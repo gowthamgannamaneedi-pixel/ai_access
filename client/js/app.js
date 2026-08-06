@@ -391,7 +391,7 @@ class POSApp {
         if (appView) appView.style.display = 'block';
 
         await this.loadProducts();
-        await this.loadDashboardStats();
+        await this.refreshDashboard();
         await this.loadSalesHistory();
         this.fetchAiInsights();
         this.applyTranslations(this.currentLang);
@@ -403,7 +403,7 @@ class POSApp {
       if (authView) authView.style.display = 'none';
       if (appView) appView.style.display = 'block';
       await this.loadProducts();
-      await this.loadDashboardStats();
+      await this.refreshDashboard();
       await this.loadSalesHistory();
       this.fetchAiInsights();
       this.applyTranslations(this.currentLang);
@@ -735,15 +735,43 @@ class POSApp {
     };
 
     try {
+      if (!navigator.onLine && window.QuickBillOfflineStore) {
+        await window.QuickBillOfflineStore.saveOfflineSale(salePayload);
+        const offlineSale = {
+          ...salePayload,
+          invoiceNo: `INV-OFFLINE-${Math.floor(1000 + Math.random() * 9000)}`,
+          createdAt: new Date().toISOString()
+        };
+        this.activeSale = offlineSale;
+        this.showReceiptModal(offlineSale);
+        this.clearCart();
+        this.showToast('⚡ Offline Mode: Bill saved locally in IndexedDB! Will auto-sync when online.');
+        return;
+      }
+
       const res = await API.createSale(salePayload);
       if (res.success) {
         this.activeSale = res.sale;
         this.showReceiptModal(res.sale);
         this.clearCart();
         await this.loadProducts();
+        this.refreshDashboard();
       }
     } catch (err) {
-      alert('Failed to process checkout: ' + err.message);
+      if (window.QuickBillOfflineStore) {
+        await window.QuickBillOfflineStore.saveOfflineSale(salePayload);
+        const offlineSale = {
+          ...salePayload,
+          invoiceNo: `INV-OFFLINE-${Math.floor(1000 + Math.random() * 9000)}`,
+          createdAt: new Date().toISOString()
+        };
+        this.activeSale = offlineSale;
+        this.showReceiptModal(offlineSale);
+        this.clearCart();
+        this.showToast('⚡ Saved to offline database queue. Will auto-sync when connection is restored.');
+      } else {
+        alert('Failed to process checkout: ' + err.message);
+      }
     }
   }
 
@@ -836,7 +864,7 @@ class POSApp {
         scanner.stop().then(() => scanner.clear()).catch(() => {});
       } catch (e) {}
     }
-    document.getElementById('scanner-modal').classList.remove('active');
+    document.getElementById('scanner-modal').classList.add('active');
   }
 
   submitManualScan() {
@@ -1223,21 +1251,184 @@ class POSApp {
     }
   }
 
-  // --- ANALYTICS DASHBOARD & GEMINI AI ---
+  // --- ENTERPRISE BUSINESS ANALYTICS & DASHBOARD ---
+  async refreshDashboard() {
+    await this.loadDashboardStats();
+    await this.loadTopSelling('all');
+    await this.loadPnLReport('monthly');
+    await this.loadDeadStock();
+    await this.loadExpiryAlerts();
+  }
+
   async loadDashboardStats() {
     try {
       const data = await API.getDashboardStats();
       if (data.stats) {
-        const { totalRevenue, totalTransactions, lowStockCount, totalProductsCount, chartLabels, chartData } = data.stats;
-        document.getElementById('stat-total-revenue').innerText = `₹${totalRevenue.toFixed(2)}`;
-        document.getElementById('stat-total-sales').innerText = totalTransactions;
-        document.getElementById('stat-low-stock').innerText = lowStockCount;
-        document.getElementById('stat-total-products').innerText = totalProductsCount;
+        const { totalRevenue, todayRevenue, todayOrders, lowStockCount, outOfStockCount, chartLabels, chartData } = data.stats;
+        
+        const revElem = document.getElementById('stat-total-revenue');
+        if (revElem) revElem.innerText = `₹${totalRevenue.toFixed(2)}`;
+
+        const todayRevElem = document.getElementById('stat-today-revenue');
+        if (todayRevElem) todayRevElem.innerText = `₹${todayRevenue.toFixed(2)}`;
+
+        const todayOrdersElem = document.getElementById('stat-today-orders');
+        if (todayOrdersElem) todayOrdersElem.innerText = todayOrders;
+
+        const lowElem = document.getElementById('stat-low-stock');
+        if (lowElem) lowElem.innerText = `${lowStockCount} (${outOfStockCount} Out)`;
 
         this.renderRevenueChart(chartLabels, chartData);
       }
     } catch (err) {
       console.warn('[Stats Warning]:', err.message);
+    }
+  }
+
+  async loadTopSelling(period = 'all') {
+    try {
+      const res = await API.getTopSelling(period);
+      const list = document.getElementById('top-selling-list');
+      if (!list) return;
+
+      if (!res.topSelling || res.topSelling.length === 0) {
+        list.innerHTML = `<div style="font-size:0.82rem; color:var(--text-muted); padding:0.5rem; text-align:center;">No sales recorded for this period.</div>`;
+        return;
+      }
+
+      list.innerHTML = res.topSelling.map((item, idx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-dark); padding:0.5rem 0.75rem; border-radius:6px; border:1px solid var(--border-color); font-size:0.85rem;">
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <span style="font-weight:700; color:var(--primary); font-size:0.8rem; width:16px;">#${idx + 1}</span>
+            <span style="font-weight:600; color:var(--text-main);">${item.name}</span>
+          </div>
+          <div style="text-align:right;">
+            <span style="font-weight:700; color:var(--success);">${item.unitsSold} units</span>
+            <div style="font-size:0.75rem; color:var(--text-muted);">₹${item.totalRevenue.toFixed(2)}</div>
+          </div>
+        </div>
+      `).join('');
+    } catch (err) {
+      console.warn('[Top Selling Warning]:', err.message);
+    }
+  }
+
+  async loadPnLReport(period = 'monthly') {
+    try {
+      const res = await API.getPnLReport(period);
+      if (res.report) {
+        const { totalRevenue, cogs, totalExpenses, netProfit, profitMargin } = res.report;
+        
+        const revElem = document.getElementById('pnl-revenue');
+        if (revElem) revElem.innerText = `₹${totalRevenue.toFixed(2)}`;
+
+        const cogsElem = document.getElementById('pnl-cogs');
+        if (cogsElem) cogsElem.innerText = `₹${cogs.toFixed(2)}`;
+
+        const expElem = document.getElementById('pnl-expenses');
+        if (expElem) expElem.innerText = `₹${totalExpenses.toFixed(2)}`;
+
+        const netElem = document.getElementById('pnl-net-profit');
+        if (netElem) {
+          netElem.innerText = `₹${netProfit.toFixed(2)}`;
+          netElem.style.color = netProfit >= 0 ? 'var(--success)' : 'var(--danger)';
+        }
+
+        const statNet = document.getElementById('stat-net-profit');
+        if (statNet) statNet.innerText = `₹${netProfit.toFixed(2)}`;
+
+        const statMargin = document.getElementById('stat-margin-pct');
+        if (statMargin) statMargin.innerText = `${profitMargin}%`;
+      }
+    } catch (err) {
+      console.warn('[PnL Warning]:', err.message);
+    }
+  }
+
+  async loadDeadStock() {
+    try {
+      const res = await API.getDeadStock();
+      const list = document.getElementById('dead-stock-list');
+      const lockedElem = document.getElementById('dead-stock-locked');
+
+      if (lockedElem && res.totalLockedCapital !== undefined) {
+        lockedElem.innerText = `Locked: ₹${res.totalLockedCapital.toFixed(2)}`;
+      }
+
+      if (!list) return;
+
+      const deadItems = [
+        ...(res.deadStock?.unsold90 || []),
+        ...(res.deadStock?.unsold60 || []),
+        ...(res.deadStock?.unsold30 || [])
+      ];
+
+      if (deadItems.length === 0) {
+        list.innerHTML = `<div style="font-size:0.82rem; color:var(--success); padding:0.5rem; text-align:center;">🟢 Healthy Inventory! No dead stock detected.</div>`;
+        return;
+      }
+
+      list.innerHTML = deadItems.slice(0, 5).map(item => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-dark); padding:0.45rem 0.65rem; border-radius:6px; border:1px solid var(--border-color); font-size:0.82rem;">
+          <div>
+            <span style="font-weight:600; color:var(--text-main);">${item.name}</span>
+            <div style="font-size:0.75rem; color:var(--text-muted);">${item.daysUnsold} days unsold • Stock: ${item.stockQuantity}</div>
+          </div>
+          <span style="font-weight:700; color:var(--danger); font-size:0.8rem;">₹${(item.lockedCapital || 0).toFixed(2)}</span>
+        </div>
+      `).join('');
+    } catch (err) {
+      console.warn('[Dead Stock Warning]:', err.message);
+    }
+  }
+
+  async loadExpiryAlerts() {
+    try {
+      const res = await API.getExpiryAlerts();
+      const countElem = document.getElementById('stat-expiring-count');
+      if (countElem && res.summary) {
+        countElem.innerText = res.summary.totalAlerts || 0;
+      }
+    } catch (err) {
+      console.warn('[Expiry Alerts Warning]:', err.message);
+    }
+  }
+
+  async updateTrendsChart(metric = 'revenue') {
+    try {
+      const res = await API.getSalesTrends();
+      if (res.series) {
+        const dataSeries = res.series[metric] || res.series.revenue;
+        this.renderRevenueChart(res.labels, dataSeries);
+      }
+    } catch (err) {
+      console.warn('[Trends Warning]:', err.message);
+    }
+  }
+
+  openExpenseModal() {
+    const modal = document.getElementById('modal-expense');
+    if (modal) modal.classList.add('active');
+  }
+
+  closeExpenseModal() {
+    const modal = document.getElementById('modal-expense');
+    if (modal) modal.classList.remove('active');
+  }
+
+  async handleExpenseSubmit(e) {
+    e.preventDefault();
+    const title = document.getElementById('expense-title')?.value;
+    const amount = parseFloat(document.getElementById('expense-amount')?.value || 0);
+    const category = document.getElementById('expense-category')?.value;
+
+    try {
+      await API.createExpense({ title, amount, category });
+      this.closeExpenseModal();
+      this.loadPnLReport('monthly');
+      this.showToast(`💰 Logged expense "${title}" (₹${amount.toFixed(2)})`);
+    } catch (err) {
+      alert('Failed to log expense: ' + err.message);
     }
   }
 
@@ -1252,10 +1443,10 @@ class POSApp {
       data: {
         labels: labels || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
         datasets: [{
-          label: 'Daily Revenue (₹)',
+          label: 'Sales Metric',
           data: dataValues || [1400, 2200, 1800, 3100, 2900, 4200, 3800],
-          borderColor: '#3b82f6',
-          backgroundColor: 'rgba(59, 130, 246, 0.15)',
+          borderColor: '#2563EB',
+          backgroundColor: 'rgba(37, 99, 235, 0.15)',
           fill: true,
           tension: 0.4
         }]
@@ -1264,8 +1455,8 @@ class POSApp {
         responsive: true,
         plugins: { legend: { display: false } },
         scales: {
-          x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
-          y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+          x: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { color: '#94a3b8' } },
+          y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { color: '#94a3b8' } }
         }
       }
     });

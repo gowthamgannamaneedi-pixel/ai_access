@@ -7,11 +7,15 @@ const {
   createProduct,
   updateProduct,
   deleteProduct,
-  getLowStock
+  getLowStock,
+  getExpiryAlerts,
+  getDeadStockAnalysis
 } = require('../controllers/productController');
 
 router.get('/', getProducts);
 router.get('/low-stock', getLowStock);
+router.get('/expiry-alerts', getExpiryAlerts);
+router.get('/dead-stock', getDeadStockAnalysis);
 router.get('/barcode/:barcode', getProductByBarcode);
 router.get('/public-barcode/:barcode', lookupPublicBarcode);
 router.post('/', createProduct);
