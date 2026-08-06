@@ -577,12 +577,38 @@ class POSApp {
 
           if (overlay) overlay.classList.add('active');
 
+          // Drive Shopping Cart vehicle across speed track from left: 2% to 75%
+          const movingCart = document.getElementById('moving-cart-wrapper');
+          const item1 = document.getElementById('drop-item-1');
+          const item2 = document.getElementById('drop-item-2');
+          const item3 = document.getElementById('drop-item-3');
+
+          if (movingCart) {
+            movingCart.style.left = '2%';
+            setTimeout(() => {
+              movingCart.style.left = '75%';
+            }, 60);
+          }
+
+          // Sequential Product Drop Animations into Cart
+          setTimeout(() => {
+            if (item1) { item1.style.left = '22%'; item1.classList.add('drop-now'); }
+          }, 600);
+
+          setTimeout(() => {
+            if (item2) { item2.style.left = '46%'; item2.classList.add('drop-now'); }
+          }, 1200);
+
+          setTimeout(() => {
+            if (item3) { item3.style.left = '68%'; item3.classList.add('drop-now'); }
+          }, 1800);
+
           // Animated Message Sequence Timers (2.4 seconds total duration)
           const messages = [
-            { t: 0, title: 'Authenticating...', sub: 'Verifying Credentials & Token' },
-            { t: 600, title: 'Verifying Account...', sub: 'Permissions & Staff Access Verified' },
-            { t: 1200, title: 'Loading Inventory...', sub: 'Syncing Real-Time Product Database' },
-            { t: 1800, title: 'Initializing POS...', sub: 'Setting Up Cashier Terminal Engine' },
+            { t: 0, title: 'Authenticating...', sub: 'Driving Shopping Cart to Terminal Engine...' },
+            { t: 600, title: 'Loading Products...', sub: 'Adding Inventory & Stock Items to Cart...' },
+            { t: 1200, title: 'Syncing Store Data...', sub: 'Verifying Customer & Billing Permissions...' },
+            { t: 1800, title: 'Printing Receipt...', sub: 'Finalizing POS Cashier Workstation...' },
             { t: 2300, title: 'Welcome Back!', sub: `Access Granted. Hello, ${res.user.name || 'Cashier'}` }
           ];
 
@@ -597,6 +623,14 @@ class POSApp {
           setTimeout(() => {
             if (pBar) pBar.style.width = '100%';
           }, 50);
+
+          // Cleanup item drop classes
+          setTimeout(() => {
+            if (item1) item1.classList.remove('drop-now');
+            if (item2) item2.classList.remove('drop-now');
+            if (item3) item3.classList.remove('drop-now');
+            if (movingCart) movingCart.style.left = '2%';
+          }, 3200);
 
           // Final Cinematic Zoom into Dashboard
           setTimeout(async () => {

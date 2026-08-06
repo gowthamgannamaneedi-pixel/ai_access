@@ -201,45 +201,115 @@ body {
   visibility: visible;
 }
 
-/* 3D Orbiting Loading Ring & Floating Particles */
-.vision-3d-stage {
+/* ====================================================== */
+/* MOVING 3D SHOPPING CART & SPEED TRACK ANIMATIONS       */
+/* ====================================================== */
+
+.cart-drive-stage {
   position: relative;
-  width: 100px;
-  height: 100px;
+  width: 100%;
+  height: 115px;
+  background: radial-gradient(ellipse at bottom, rgba(37, 99, 235, 0.14) 0%, rgba(248, 250, 252, 0) 75%);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  perspective: 500px;
+  border-bottom: 2.5px solid rgba(56, 189, 248, 0.5);
+  box-shadow: inset 0 -4px 12px rgba(37, 99, 235, 0.1);
+}
+
+/* Speed Track Lines */
+.speed-track-line {
+  position: absolute;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #38BDF8, #2563EB, transparent);
+  width: 70px;
+  animation: speedLineRun 0.55s linear infinite;
+  opacity: 0.85;
+}
+
+.speed-track-line.t1 { top: 22%; animation-delay: 0s; }
+.speed-track-line.t2 { top: 58%; animation-delay: 0.18s; }
+.speed-track-line.t3 { top: 82%; animation-delay: 0.36s; }
+
+@keyframes speedLineRun {
+  0% { left: 100%; opacity: 0; }
+  50% { opacity: 1; }
+  100% { left: -25%; opacity: 0; }
+}
+
+/* Moving Shopping Cart Vehicle Wrapper */
+.moving-cart-wrapper {
+  position: absolute;
+  left: 0%;
+  bottom: 12px;
+  width: 72px;
+  height: 72px;
   display: flex;
   align-items: center;
   justify-content: center;
   transform-style: preserve-3d;
-  perspective: 600px;
+  transition: left 2.4s cubic-bezier(0.15, 0.85, 0.35, 1);
+  animation: cartBobbing 0.35s ease-in-out infinite alternate;
 }
 
-.vision-3d-ring {
+@keyframes cartBobbing {
+  0% { transform: translateY(0px) rotate(-1.5deg); }
+  100% { transform: translateY(-5px) rotate(2.5deg); }
+}
+
+.moving-cart-img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 16px rgba(37, 99, 235, 0.45)) drop-shadow(0 0 18px rgba(56, 189, 248, 0.6));
+}
+
+/* Wheel Glow & Speed Trail */
+.cart-wheel-glow {
   position: absolute;
-  inset: 0;
+  bottom: 2px;
+  width: 9px;
+  height: 9px;
+  background: #38BDF8;
   border-radius: 50%;
-  border: 3px solid transparent;
-  border-top-color: var(--primary);
-  border-right-color: #38BDF8;
-  box-shadow: 0 0 25px rgba(56, 189, 248, 0.5);
-  animation: rotate3DRing 1.2s linear infinite;
+  box-shadow: 0 0 10px #38BDF8, 0 0 18px #2563EB;
 }
 
-.vision-3d-ring-outer {
+.cart-wheel-glow.left-wheel { left: 12px; }
+.cart-wheel-glow.right-wheel { right: 12px; }
+
+.cart-speed-trail {
   position: absolute;
-  inset: -12px;
-  border-radius: 50%;
-  border: 2px dashed rgba(37, 99, 235, 0.3);
-  animation: rotate3DRingReverse 3s linear infinite;
+  left: -35px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 35px;
+  height: 18px;
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.45));
+  filter: blur(3px);
 }
 
-@keyframes rotate3DRing {
-  0% { transform: rotateX(45deg) rotateY(0deg) rotateZ(0deg); }
-  100% { transform: rotateX(45deg) rotateY(0deg) rotateZ(360deg); }
+/* Items Dropping Into Moving Cart */
+.cart-drop-item {
+  position: absolute;
+  font-size: 1.5rem;
+  opacity: 0;
+  transform: translateY(-40px) scale(0.5);
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25));
+  z-index: 10;
 }
 
-@keyframes rotate3DRingReverse {
-  0% { transform: rotateX(45deg) rotateY(0deg) rotateZ(360deg); }
-  100% { transform: rotateX(45deg) rotateY(0deg) rotateZ(0deg); }
+.cart-drop-item.drop-now {
+  animation: itemDropAnim 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes itemDropAnim {
+  0% { opacity: 0; transform: translateY(-45px) scale(0.4) rotate(-25deg); }
+  60% { opacity: 1; transform: translateY(8px) scale(1.25) rotate(12deg); }
+  100% { opacity: 1; transform: translateY(18px) scale(1) rotate(0deg); }
 }
 
 /* Floating Particles */
