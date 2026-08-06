@@ -1290,6 +1290,7 @@ class POSApp {
       this.loadPnLReport('monthly'),
       this.loadDeadStock(),
       this.loadExpiryAlerts(),
+      this.loadLowStockDetails(),
       this.loadPaymentAnalytics()
     ]);
   }
@@ -1423,9 +1424,129 @@ class POSApp {
       if (countElem && res.summary) {
         countElem.innerText = res.summary.totalAlerts || 0;
       }
+
+      const widgetList = document.getElementById('expiry-widget-list');
+      const modalBody = document.getElementById('expiry-modal-tbody');
+
+      const allAlerts = [
+        ...(res.alerts?.expired || []),
+        ...(res.alerts?.expiring7Days || []),
+        ...(res.alerts?.expiring15Days || []),
+        ...(res.alerts?.expiring30Days || [])
+      ];
+
+      if (allAlerts.length === 0) {
+        if (widgetList) widgetList.innerHTML = `<div style="font-size:0.82rem; color:var(--success); padding:0.5rem; text-align:center;">🟢 All fresh! No products expiring in next 30 days.</div>`;
+        if (modalBody) modalBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--success); padding:1rem;">🟢 No products expiring within 30 days.</td></tr>`;
+        return;
+      }
+
+      if (widgetList) {
+        widgetList.innerHTML = allAlerts.slice(0, 5).map(item => `
+          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-dark); padding:0.45rem 0.65rem; border-radius:6px; border:1px solid var(--border-color); font-size:0.82rem;">
+            <div>
+              <span style="font-weight:600; color:var(--text-main);">${item.name}</span>
+              <div style="font-size:0.75rem; color:var(--text-muted);">Barcode: ${item.barcode} • Exp: ${String(item.expiryDate).split('T')[0]}</div>
+            </div>
+            <span style="font-weight:700; font-size:0.75rem; color:${item.daysLeft < 0 ? 'var(--danger)' : 'var(--warning)'}; background:${item.daysLeft < 0 ? 'rgba(220,38,38,0.15)' : 'rgba(245,158,11,0.15)'}; padding:0.2rem 0.4rem; border-radius:4px;">
+              ${item.daysLeft < 0 ? '🚨 Expired' : `⚠️ ${item.daysLeft}d left`}
+            </span>
+          </div>
+        `).join('');
+      }
+
+      if (modalBody) {
+        modalBody.innerHTML = allAlerts.map(item => `
+          <tr>
+            <td><code>${item.barcode}</code></td>
+            <td style="font-weight:600;">${item.name}</td>
+            <td>${String(item.expiryDate).split('T')[0]}</td>
+            <td>
+              <span style="font-weight:700; font-size:0.78rem; color:${item.daysLeft < 0 ? 'var(--danger)' : 'var(--warning)'};">
+                ${item.daysLeft < 0 ? '🚨 Expired' : `⚠️ Expiring in ${item.daysLeft} days`}
+              </span>
+            </td>
+            <td>${item.stockQuantity} pcs</td>
+            <td>
+              <button onclick="document.getElementById('modal-expiry-details').classList.remove('active'); window.POS_APP.editProduct('${item._id}')" style="background:var(--primary); color:#fff; border:none; padding:0.3rem 0.6rem; border-radius:4px; font-size:0.78rem; cursor:pointer;">✏️ Edit</button>
+            </td>
+          </tr>
+        `).join('');
+      }
     } catch (err) {
       console.warn('[Expiry Alerts Warning]:', err.message);
     }
+  }
+
+  async loadLowStockDetails() {
+    try {
+      const res = await API.getLowStock();
+      const items = res.products || this.products.filter(p => p.stockQuantity <= (p.minStockThreshold || 5));
+
+      const countElem = document.getElementById('stat-low-stock');
+      if (countElem) {
+        const outCount = items.filter(p => p.stockQuantity === 0).length;
+        countElem.innerText = `${items.length} (${outCount} Out)`;
+      }
+
+      const widgetList = document.getElementById('low-stock-widget-list');
+      const modalBody = document.getElementById('low-stock-modal-tbody');
+
+      if (items.length === 0) {
+        if (widgetList) widgetList.innerHTML = `<div style="font-size:0.82rem; color:var(--success); padding:0.5rem; text-align:center;">🟢 Healthy stock levels across all items!</div>`;
+        if (modalBody) modalBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--success); padding:1rem;">🟢 No low stock items. All inventory levels healthy!</td></tr>`;
+        return;
+      }
+
+      if (widgetList) {
+        widgetList.innerHTML = items.slice(0, 5).map(item => `
+          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-dark); padding:0.45rem 0.65rem; border-radius:6px; border:1px solid var(--border-color); font-size:0.82rem;">
+            <div>
+              <span style="font-weight:600; color:var(--text-main);">${item.name}</span>
+              <div style="font-size:0.75rem; color:var(--text-muted);">Barcode: ${item.barcode} • Min: ${item.minStockThreshold || 5}</div>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-weight:700; color:${item.stockQuantity === 0 ? 'var(--danger)' : 'var(--warning)'};">
+                ${item.stockQuantity === 0 ? '🚨 Out (0)' : `⚠️ ${item.stockQuantity} pcs left`}
+              </span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (modalBody) {
+        modalBody.innerHTML = items.map(item => `
+          <tr>
+            <td><code>${item.barcode}</code></td>
+            <td style="font-weight:600;">${item.name}</td>
+            <td>${item.category || 'General'}</td>
+            <td>
+              <span style="font-weight:700; color:${item.stockQuantity === 0 ? 'var(--danger)' : 'var(--warning)'};">
+                ${item.stockQuantity === 0 ? '🚨 Out of Stock (0)' : `⚠️ ${item.stockQuantity} pcs`}
+              </span>
+            </td>
+            <td>${item.minStockThreshold || 5} pcs</td>
+            <td>
+              <button onclick="document.getElementById('modal-low-stock-details').classList.remove('active'); window.POS_APP.editProduct('${item._id}')" style="background:var(--primary); color:#fff; border:none; padding:0.3rem 0.6rem; border-radius:4px; font-size:0.78rem; cursor:pointer;">✏️ Restock</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    } catch (err) {
+      console.warn('[Low Stock Details Warning]:', err.message);
+    }
+  }
+
+  openLowStockModal() {
+    this.loadLowStockDetails();
+    const modal = document.getElementById('modal-low-stock-details');
+    if (modal) modal.classList.add('active');
+  }
+
+  openExpiryModal() {
+    this.loadExpiryAlerts();
+    const modal = document.getElementById('modal-expiry-details');
+    if (modal) modal.classList.add('active');
   }
 
   async updateTrendsChart(metric = 'revenue') {
