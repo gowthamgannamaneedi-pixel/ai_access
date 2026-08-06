@@ -1,8 +1,11 @@
 // Centralized Fetch API Client for QuickBill POS Backend
 const getApiBaseUrl = () => {
   if (typeof window === 'undefined') return '/api';
+  if (window.VITE_API_URL || (import.meta && import.meta.env && import.meta.env.VITE_API_URL)) {
+    const envUrl = (window.VITE_API_URL || import.meta.env.VITE_API_URL).replace(/\/$/, '');
+    return envUrl.endsWith('/api') ? envUrl : `${envUrl}/api`;
+  }
   const { hostname, port, protocol } = window.location;
-  // If running locally on static server (e.g. Live Server port 5500, 3000, or file://)
   if (protocol === 'file:' || ((hostname === 'localhost' || hostname === '127.0.0.1') && port !== '5000' && port !== '')) {
     return 'http://localhost:5000/api';
   }

@@ -39,13 +39,14 @@ export const API = {
     if (data) config.body = JSON.stringify(data);
 
     let url = `${API_BASE_URL}${endpoint}`;
+    const hasEnvUrl = Boolean(import.meta?.env?.VITE_API_URL);
 
     try {
       let res;
       try {
         res = await fetch(url, config);
       } catch (fetchErr) {
-        if (typeof window !== 'undefined' && !url.startsWith('http://localhost:5000') && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+        if (!hasEnvUrl && typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
           url = `http://localhost:5000/api${endpoint}`;
           res = await fetch(url, config);
         } else {
@@ -60,7 +61,7 @@ export const API = {
       } catch (parseErr) {
         console.error(`[API Non-JSON Response ${res.status} from ${url}]:`, text.substring(0, 300));
         
-        if (typeof window !== 'undefined' && !url.startsWith('http://localhost:5000') && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+        if (!hasEnvUrl && typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
           try {
             const fallbackUrl = `http://localhost:5000/api${endpoint}`;
             const fallbackRes = await fetch(fallbackUrl, config);
@@ -76,9 +77,9 @@ export const API = {
         }
 
         if (!res.ok) {
-          throw new Error(`Server error ${res.status}. Please check backend server on http://localhost:5000`);
+          throw new Error(`API Error (${res.status}). Server returned an error page.`);
         }
-        throw new Error('Server returned non-JSON response. Ensure Express server is running on http://localhost:5000');
+        throw new Error('Server returned non-JSON response. Please verify API backend connection.');
       }
 
       if (!res.ok) {
