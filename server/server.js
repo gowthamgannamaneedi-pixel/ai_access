@@ -54,8 +54,17 @@ app.use(express.static(publicPath));
 app.use(express.static(clientPath));
 
 // API 404 Handler - ALWAYS return JSON instead of HTML for API paths
-app.use(['/api/*', '/auth/*', '/products/*', '/sales/*', '/ai/*'], (req, res) => {
-  res.status(404).json({ success: false, message: `API Route ${req.originalUrl} not found` });
+app.use((req, res, next) => {
+  const url = req.originalUrl || req.url;
+  const isApiRoute = url.startsWith('/api') || 
+                     url.startsWith('/auth') || 
+                     url.startsWith('/products') || 
+                     url.startsWith('/sales') || 
+                     url.startsWith('/ai');
+  if (isApiRoute) {
+    return res.status(404).json({ success: false, message: `API Route ${url} not found` });
+  }
+  next();
 });
 
 // Single Page Application Fallback

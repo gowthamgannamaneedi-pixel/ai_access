@@ -1,5 +1,15 @@
 // Centralized Fetch API Client for QuickBill POS Backend
-const API_BASE_URL = '/api';
+const getApiBaseUrl = () => {
+  if (typeof window === 'undefined') return '/api';
+  const { hostname, port, protocol } = window.location;
+  // If running locally on static server (e.g. Live Server port 5500, 3000, or file://)
+  if (protocol === 'file:' || ((hostname === 'localhost' || hostname === '127.0.0.1') && port !== '5000' && port !== '')) {
+    return 'http://localhost:5000/api';
+  }
+  return '/api';
+};
+
+const API_BASE_URL = getApiBaseUrl();
 
 const API = {
   getToken: () => localStorage.getItem('qb_jwt_token'),
@@ -22,17 +32,49 @@ const API = {
     };
     if (data) config.body = JSON.stringify(data);
 
+    let url = `${API_BASE_URL}${endpoint}`;
+
     try {
-      const res = await fetch(`${API_BASE_URL}${endpoint}`, config);
-      const contentType = res.headers.get('content-type') || '';
-      
+      let res;
+      try {
+        res = await fetch(url, config);
+      } catch (fetchErr) {
+        // If primary fetch fails and we are on localhost, retry target port 5000
+        if (typeof window !== 'undefined' && !url.startsWith('http://localhost:5000') && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+          url = `http://localhost:5000/api${endpoint}`;
+          res = await fetch(url, config);
+        } else {
+          throw fetchErr;
+        }
+      }
+
+      const text = await res.text();
       let json;
-      if (contentType.includes('application/json')) {
-        json = await res.json();
-      } else {
-        const text = await res.text();
-        console.error(`[API Non-JSON Response ${res.status}]:`, text);
-        throw new Error(res.ok ? 'Unexpected response format' : `Server returned status ${res.status}. Check Vercel function logs.`);
+      try {
+        json = JSON.parse(text);
+      } catch (parseErr) {
+        console.error(`[API Non-JSON Response ${res.status} from ${url}]:`, text.substring(0, 300));
+        
+        // If on local dev relative path, attempt fallback to port 5000
+        if (typeof window !== 'undefined' && !url.startsWith('http://localhost:5000') && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+          try {
+            const fallbackUrl = `http://localhost:5000/api${endpoint}`;
+            const fallbackRes = await fetch(fallbackUrl, config);
+            const fallbackText = await fallbackRes.text();
+            const fallbackJson = JSON.parse(fallbackText);
+            if (!fallbackRes.ok) {
+              throw new Error(fallbackJson.message || `API Error (${fallbackRes.status})`);
+            }
+            return fallbackJson;
+          } catch (retryErr) {
+            // Proceed to error formatting below
+          }
+        }
+
+        if (!res.ok) {
+          throw new Error(`Server error ${res.status}. Please check backend server on http://localhost:5000`);
+        }
+        throw new Error('Server returned non-JSON response. Ensure Express server is running on http://localhost:5000');
       }
 
       if (!res.ok) {

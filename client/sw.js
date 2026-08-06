@@ -21,6 +21,11 @@ self.addEventListener('activate', (event) => {
 
 // Network-First strategy to ensure fresh code and translations on every load
 self.addEventListener('fetch', (event) => {
+  // Bypass Service Worker for backend API endpoints
+  if (event.request.url.includes('/api/') || event.request.url.includes('/auth/')) {
+    return;
+  }
+
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
