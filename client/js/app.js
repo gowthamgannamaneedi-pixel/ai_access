@@ -311,6 +311,7 @@ class POSApp {
   async init() {
     this.loaderStartTime = Date.now();
     this.setupTabNavigation();
+    this.setup3DParallaxTilt();
     this.checkAuthentication();
     this.registerServiceWorker();
 
@@ -320,6 +321,10 @@ class POSApp {
 
     // Apply translations across UI
     this.applyTranslations(this.currentLang);
+  }
+
+  setup3DParallaxTilt() {
+    // Disabled: card is fixed-centered, no 3D tilt.
   }
 
   t(key) {
@@ -613,11 +618,7 @@ class POSApp {
           // Final Cinematic Zoom into Dashboard
           setTimeout(async () => {
             if (overlay) overlay.classList.remove('active');
-            if (authCard) {
-              authCard.classList.remove('success-3d-active');
-              authCard.style.transform = 'scale(1.1) rotateX(15deg)';
-              authCard.style.opacity = '0';
-            }
+            // Card stays fixed in center - no transform/opacity changes
 
             setTimeout(async () => {
               document.getElementById('auth-view').style.display = 'none';

@@ -146,6 +146,17 @@ body {
   transition: opacity 0.3s ease;
 }
 
+/* Card fixed center - NO position/rotation animations */
+.auth-card {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  transition: box-shadow 0.4s ease, border-color 0.4s ease;
+  will-change: box-shadow;
+}
+
 /* 3D Glowing Button State */
 .auth-submit-btn {
   transform-style: preserve-3d;
@@ -160,18 +171,10 @@ body {
   letter-spacing: 0.5px;
 }
 
-/* 3D Failure Shake & Red Glow */
+/* Failure Red Glow only - no positional shake */
 .auth-card.shake-3d-error {
-  animation: shake3DCard 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
   border-color: #DC2626 !important;
   box-shadow: 0 0 35px rgba(220, 38, 38, 0.45) !important;
-}
-
-@keyframes shake3DCard {
-  10%, 90% { transform: translate3d(-2px, 0, 0) rotateY(-3deg); }
-  20%, 80% { transform: translate3d(4px, 0, 0) rotateY(5deg); }
-  30%, 50%, 70% { transform: translate3d(-8px, 0, 0) rotateY(-8deg); }
-  40%, 60% { transform: translate3d(8px, 0, 0) rotateY(8deg); }
 }
 
 /* Fullscreen Vision Pro Glassmorphism Overlay */
