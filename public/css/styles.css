@@ -1,4 +1,4 @@
-/* QuickBill POS - Premium Enterprise Light Theme System (Inspired by Shopify POS, Stripe, Linear & Apple HIG) */
+/* QuickBill POS - Premium Enterprise Light & Dark Theme System (Inspired by Shopify POS, Stripe, Linear & Apple HIG) */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
@@ -39,6 +39,22 @@
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
 }
 
+body.dark-mode {
+  --bg-dark: #0F172A;
+  --bg-card: #1E293B;
+  --bg-card-hover: #334155;
+  --bg-input: #0F172A;
+  --border-color: #334155;
+  --border-subtle: #1E293B;
+  
+  --primary-light: rgba(37, 99, 235, 0.2);
+  --success-light: rgba(22, 163, 74, 0.2);
+  --danger-light: rgba(220, 38, 38, 0.2);
+  
+  --text-main: #F8FAFC;
+  --text-muted: #94A3B8;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -52,6 +68,7 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 /* Header & Navbar */
@@ -76,18 +93,6 @@ body {
   font-weight: 700;
   color: var(--text-main);
   letter-spacing: -0.3px;
-}
-
-.brand-icon {
-  width: 36px;
-  height: 36px;
-  background: var(--primary);
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  font-size: 1.1rem;
 }
 
 .nav-links {
@@ -147,14 +152,7 @@ body {
 }
 
 .voice-ai-trigger:hover {
-  background: #DBEAFE;
-}
-
-.badge-pulse {
-  width: 8px;
-  height: 8px;
-  background: var(--success);
-  border-radius: 50%;
+  opacity: 0.9;
 }
 
 /* Main Container & Tabs */

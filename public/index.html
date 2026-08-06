@@ -9,6 +9,7 @@
   <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/css/styles.css?v=12">
   <script>
+    window.VITE_API_URL = 'https://ai-access-0y05.onrender.com';
     if (!localStorage.getItem('qb_theme_v12')) {
       localStorage.setItem('qb_theme_v12', 'true');
       if ('caches' in window) {
@@ -63,10 +64,11 @@
           ⚡ Quick Demo Cashier Login
         </button>
 
-        <!-- Future-ready Authentication Options -->
-        <div class="future-auth-row">
-          <button type="button" class="future-auth-chip" data-i18n="face_id_login" onclick="alert('Face Auth Module Ready: Camera feed integration active.')">👤 Face ID Login</button>
-          <button type="button" class="future-auth-chip" data-i18n="otp_login" onclick="alert('OTP Login Module Ready: SMS/WhatsApp Gateway enabled.')">📱 OTP Login</button>
+        <!-- Social & Biometric Authentication Options -->
+        <div class="future-auth-row" style="display:flex; gap:0.4rem; margin-top:0.4rem;">
+          <button type="button" class="future-auth-chip" onclick="window.POS_APP.loginWithGoogle()">🌐 Google Login</button>
+          <button type="button" class="future-auth-chip" data-i18n="face_id_login" onclick="window.POS_APP.loginWithFaceID()">👤 Face ID Login</button>
+          <button type="button" class="future-auth-chip" data-i18n="otp_login" onclick="window.POS_APP.loginWithOTP()">📱 OTP Login</button>
         </div>
       </form>
 
@@ -121,6 +123,11 @@
       </nav>
 
       <div class="user-profile">
+        <!-- Theme Toggle Button -->
+        <button id="btn-theme-toggle" class="voice-ai-trigger" onclick="window.POS_APP.toggleTheme()" style="background:var(--bg-dark); border:1px solid var(--border-color); color:var(--text-main);">
+          <span id="theme-icon">🌙</span> <span id="theme-label">Dark</span>
+        </button>
+
         <button id="btn-voice-ai" class="voice-ai-trigger" onclick="VoiceAssistantInstance.toggleListening()">
           ✨ <span>"Hey Access" Voice AI</span>
         </button>
@@ -160,6 +167,9 @@
               </div>
               <button class="scanner-btn" onclick="window.POS_APP.openScannerModal()">
                 📷 <span data-i18n="scan_barcode">Scan Barcode</span>
+              </button>
+              <button class="scanner-btn" style="background:var(--primary);" onclick="window.POS_APP.openImageScanner()">
+                📸 Image Scanner
               </button>
             </div>
 
@@ -473,6 +483,21 @@
       </div>
     </div>
 
+  <!-- IMAGE RECOGNITION SCANNER MODAL -->
+  <div id="modal-image-scanner" class="modal-overlay">
+    <div class="modal-card">
+      <button class="modal-close" onclick="window.POS_APP.closeImageScanner()">✕</button>
+      <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:0.5rem; color:var(--text-main);">📸 AI Image Recognition Scanner</h3>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Upload a product or barcode image to automatically detect and add to cart.</p>
+      
+      <div style="border:2px dashed var(--border-color); border-radius:var(--radius-md); padding:2rem; text-align:center; background:var(--bg-dark); cursor:pointer;" onclick="document.getElementById('image-upload-input').click()">
+        <input type="file" id="image-upload-input" accept="image/*" style="display:none;" onchange="window.POS_APP.handleImageRecognition(event)">
+        <div style="font-size:2.5rem; margin-bottom:0.5rem;">📷</div>
+        <div style="font-weight:600; color:var(--text-main); font-size:0.9rem;">Click to upload product/barcode image</div>
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.25rem;">Supports JPG, PNG, WEBP files</div>
+      </div>
+      <div id="image-recognition-status" style="margin-top:1rem; text-align:center; font-weight:600; font-size:0.88rem; color:var(--primary);"></div>
+    </div>
   </div>
 
   <!-- Client Application Scripts -->

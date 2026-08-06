@@ -55,8 +55,8 @@ const clientPath = path.join(__dirname, '..', 'client');
 if (require('fs').existsSync(clientDistPath)) {
   app.use(express.static(clientDistPath));
 }
-app.use(express.static(publicPath));
 app.use(express.static(clientPath));
+app.use(express.static(publicPath));
 
 // API 404 Handler - ALWAYS return JSON instead of HTML for API paths
 app.use((req, res, next) => {
@@ -78,11 +78,11 @@ app.get('*', (req, res) => {
   if (require('fs').existsSync(distIndexPath)) {
     return res.sendFile(distIndexPath);
   }
-  const indexPath = path.join(publicPath, 'index.html');
-  if (require('fs').existsSync(indexPath)) {
-    return res.sendFile(indexPath);
+  const clientIndexPath = path.join(clientPath, 'index.html');
+  if (require('fs').existsSync(clientIndexPath)) {
+    return res.sendFile(clientIndexPath);
   }
-  res.sendFile(path.join(clientPath, 'index.html'));
+  res.sendFile(path.join(publicPath, 'index.html'));
 });
 
 // Global Error Handler

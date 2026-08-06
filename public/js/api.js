@@ -1,5 +1,28 @@
 // Centralized Fetch API Client for QuickBill POS Backend
-const API_BASE_URL = '/api';
+const getApiBaseUrl = () => {
+  if (typeof window === 'undefined') return '/api';
+
+  // 1. Explicit global window environment variable
+  if (window.VITE_API_URL) {
+    const envUrl = window.VITE_API_URL.trim().replace(/\/$/, '');
+    return envUrl.endsWith('/api') ? envUrl : `${envUrl}/api`;
+  }
+
+  // 2. Production Domain detection (on Vercel or any non-localhost domain)
+  const { hostname, port, protocol } = window.location;
+  if (hostname !== 'localhost' && hostname !== '127.0.0.1' && protocol !== 'file:') {
+    return 'https://ai-access-0y05.onrender.com/api';
+  }
+
+  // 3. Localhost static server fallback
+  if (protocol === 'file:' || ((hostname === 'localhost' || hostname === '127.0.0.1') && port !== '5000' && port !== '')) {
+    return 'http://localhost:5000/api';
+  }
+
+  return '/api';
+};
+
+const API_BASE_URL = getApiBaseUrl();
 
 const API = {
   getToken: () => localStorage.getItem('qb_jwt_token'),
@@ -22,17 +45,45 @@ const API = {
     };
     if (data) config.body = JSON.stringify(data);
 
+    let url = `${API_BASE_URL}${endpoint}`;
+
     try {
-      const res = await fetch(`${API_BASE_URL}${endpoint}`, config);
-      const contentType = res.headers.get('content-type') || '';
-      
+      let res;
+      try {
+        res = await fetch(url, config);
+      } catch (fetchErr) {
+        if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && !url.startsWith('http://localhost:5000')) {
+          url = `http://localhost:5000/api${endpoint}`;
+          res = await fetch(url, config);
+        } else {
+          throw fetchErr;
+        }
+      }
+
+      const text = await res.text();
       let json;
-      if (contentType.includes('application/json')) {
-        json = await res.json();
-      } else {
-        const text = await res.text();
-        console.error(`[API Non-JSON Response ${res.status}]:`, text);
-        throw new Error(res.ok ? 'Unexpected response format' : `Server returned status ${res.status}. Check Vercel function logs.`);
+      try {
+        json = JSON.parse(text);
+      } catch (parseErr) {
+        console.error(`[API Non-JSON Response ${res.status} from ${url}]:`, text.substring(0, 300));
+        
+        if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && !url.startsWith('http://localhost:5000')) {
+          try {
+            const fallbackUrl = `http://localhost:5000/api${endpoint}`;
+            const fallbackRes = await fetch(fallbackUrl, config);
+            const fallbackText = await fallbackRes.text();
+            const fallbackJson = JSON.parse(fallbackText);
+            if (!fallbackRes.ok) {
+              throw new Error(fallbackJson.message || `API Error (${fallbackRes.status})`);
+            }
+            return fallbackJson;
+          } catch (retryErr) {}
+        }
+
+        if (!res.ok) {
+          throw new Error(`API Error (${res.status}). Server returned an error response.`);
+        }
+        throw new Error('Server returned non-JSON response. Please verify backend service status.');
       }
 
       if (!res.ok) {
