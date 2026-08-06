@@ -49,7 +49,12 @@ app.get(['/api/health', '/health'], (req, res) => {
 
 // Static Files Serving for Local Dev / Standalone
 const publicPath = path.join(__dirname, '..', 'public');
+const clientDistPath = path.join(__dirname, '..', 'client', 'dist');
 const clientPath = path.join(__dirname, '..', 'client');
+
+if (require('fs').existsSync(clientDistPath)) {
+  app.use(express.static(clientDistPath));
+}
 app.use(express.static(publicPath));
 app.use(express.static(clientPath));
 
@@ -69,6 +74,10 @@ app.use((req, res, next) => {
 
 // Single Page Application Fallback
 app.get('*', (req, res) => {
+  const distIndexPath = path.join(clientDistPath, 'index.html');
+  if (require('fs').existsSync(distIndexPath)) {
+    return res.sendFile(distIndexPath);
+  }
   const indexPath = path.join(publicPath, 'index.html');
   if (require('fs').existsSync(indexPath)) {
     return res.sendFile(indexPath);
