@@ -409,6 +409,12 @@ class POSApp {
     API.removeToken();
     sessionStorage.removeItem('qb_active_session');
     this.currentUser = null;
+
+    const emailInput = document.getElementById('login-email');
+    const passwordInput = document.getElementById('login-password');
+    if (emailInput) emailInput.value = '';
+    if (passwordInput) passwordInput.value = '';
+
     const authView = document.getElementById('auth-view');
     const appView = document.getElementById('app-view');
     if (authView) authView.style.display = 'flex';
