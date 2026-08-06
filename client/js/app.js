@@ -721,6 +721,11 @@ class POSApp {
     const grandTotal = Math.max(0, subtotal - discount);
     const paymentMethod = document.getElementById('payment-method-select')?.value || 'cash';
 
+    if (paymentMethod === 'split') {
+      this.openSplitModal(grandTotal);
+      return;
+    }
+
     const salePayload = {
       items: this.cart.map(i => ({
         barcode: i.barcode,
@@ -1284,7 +1289,8 @@ class POSApp {
       this.loadTopSelling('all'),
       this.loadPnLReport('monthly'),
       this.loadDeadStock(),
-      this.loadExpiryAlerts()
+      this.loadExpiryAlerts(),
+      this.loadPaymentAnalytics()
     ]);
   }
 
@@ -1434,9 +1440,172 @@ class POSApp {
     }
   }
 
-  openExpenseModal() {
-    const modal = document.getElementById('modal-expense');
+  // --- SPLIT BILL CHECKOUT ENGINE ---
+  openSplitModal(grandTotal) {
+    this.currentSplitTarget = grandTotal;
+    const modal = document.getElementById('modal-split-bill');
     if (modal) modal.classList.add('active');
+
+    const reqElem = document.getElementById('split-required-total');
+    if (reqElem) reqElem.innerText = `₹${grandTotal.toFixed(2)}`;
+
+    document.getElementById('split-cash-input').value = (grandTotal / 2).toFixed(2);
+    document.getElementById('split-card-input').value = (grandTotal / 2).toFixed(2);
+    document.getElementById('split-upi-input').value = '0.00';
+    this.calculateSplitTotal();
+  }
+
+  calculateSplitTotal() {
+    const required = this.currentSplitTarget || 0;
+    const cash = parseFloat(document.getElementById('split-cash-input')?.value || 0);
+    const card = parseFloat(document.getElementById('split-card-input')?.value || 0);
+    const upi = parseFloat(document.getElementById('split-upi-input')?.value || 0);
+
+    const entered = cash + card + upi;
+    const diff = Math.round((required - entered) * 100) / 100;
+
+    const enteredElem = document.getElementById('split-entered-total');
+    if (enteredElem) enteredElem.innerText = `₹${entered.toFixed(2)}`;
+
+    const remElem = document.getElementById('split-remaining-label');
+    const confirmBtn = document.getElementById('btn-confirm-split');
+
+    if (Math.abs(diff) < 0.01) {
+      if (remElem) {
+        remElem.innerText = '🟢 Balanced (0.00)';
+        remElem.style.color = 'var(--success)';
+      }
+      if (confirmBtn) confirmBtn.disabled = false;
+    } else if (diff > 0) {
+      if (remElem) {
+        remElem.innerText = `Remaining: ₹${diff.toFixed(2)}`;
+        remElem.style.color = 'var(--danger)';
+      }
+      if (confirmBtn) confirmBtn.disabled = true;
+    } else {
+      if (remElem) {
+        remElem.innerText = `Overpaid: ₹${Math.abs(diff).toFixed(2)}`;
+        remElem.style.color = 'var(--warning)';
+      }
+      if (confirmBtn) confirmBtn.disabled = true;
+    }
+  }
+
+  async confirmSplitCheckout() {
+    const cash = parseFloat(document.getElementById('split-cash-input')?.value || 0);
+    const card = parseFloat(document.getElementById('split-card-input')?.value || 0);
+    const upi = parseFloat(document.getElementById('split-upi-input')?.value || 0);
+
+    const subtotal = this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const discount = parseFloat(document.getElementById('summary-discount-input')?.value || 0);
+    const grandTotal = Math.max(0, subtotal - discount);
+
+    const salePayload = {
+      items: this.cart.map(i => ({
+        barcode: i.barcode,
+        name: i.name,
+        price: i.price,
+        quantity: i.quantity,
+        total: i.price * i.quantity
+      })),
+      subtotal,
+      tax: 0,
+      discount,
+      grandTotal,
+      paymentMethod: `Split (Cash: ₹${cash.toFixed(2)}, Card: ₹${card.toFixed(2)}, UPI: ₹${upi.toFixed(2)})`,
+      customer: { name: 'Walk-in Customer', phone: '' },
+      cashierName: document.getElementById('cashier-name-label')?.innerText || 'Cashier'
+    };
+
+    document.getElementById('modal-split-bill')?.classList.remove('active');
+
+    try {
+      const res = await API.createSale(salePayload);
+      if (res.success) {
+        this.activeSale = res.sale;
+        this.showReceiptModal(res.sale);
+        this.clearCart();
+        await this.loadProducts();
+        this.refreshDashboard();
+      }
+    } catch (err) {
+      alert('Failed to process split checkout: ' + err.message);
+    }
+  }
+
+  // --- PAYMENT METHOD ANALYTICS WIDGET ---
+  async loadPaymentAnalytics() {
+    try {
+      const data = await API.getDashboardStats();
+      const list = document.getElementById('payment-analytics-list');
+      if (!list || !data.stats?.paymentStats) return;
+
+      const { cash, card, upi } = data.stats.paymentStats;
+      const total = (cash + card + upi) || 1;
+
+      const cashPct = Math.round((cash / total) * 100);
+      const cardPct = Math.round((card / total) * 100);
+      const upiPct = Math.round((upi / total) * 100);
+
+      list.innerHTML = `
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:600; margin-bottom:0.25rem;">
+            <span>💵 Cash Payments</span>
+            <span>₹${cash.toFixed(2)} (${cashPct}%)</span>
+          </div>
+          <div style="background:var(--bg-dark); height:8px; border-radius:4px; overflow:hidden; border:1px solid var(--border-color);">
+            <div style="background:#10b981; width:${cashPct}%; height:100%;"></div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:600; margin-bottom:0.25rem;">
+            <span>💳 Card Payments</span>
+            <span>₹${card.toFixed(2)} (${cardPct}%)</span>
+          </div>
+          <div style="background:var(--bg-dark); height:8px; border-radius:4px; overflow:hidden; border:1px solid var(--border-color);">
+            <div style="background:#3b82f6; width:${cardPct}%; height:100%;"></div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:600; margin-bottom:0.25rem;">
+            <span>📱 UPI / QR Code</span>
+            <span>₹${upi.toFixed(2)} (${upiPct}%)</span>
+          </div>
+          <div style="background:var(--bg-dark); height:8px; border-radius:4px; overflow:hidden; border:1px solid var(--border-color);">
+            <div style="background:#8b5cf6; width:${upiPct}%; height:100%;"></div>
+          </div>
+        </div>
+      `;
+    } catch (err) {
+      console.warn('[Payment Analytics Warning]:', err.message);
+    }
+  }
+
+  // --- CSV / REPORT EXPORTER ---
+  exportSalesReportCSV() {
+    if (!this.salesHistory || this.salesHistory.length === 0) {
+      alert('No sales transactions available to export.');
+      return;
+    }
+
+    const headers = ['Invoice No', 'Date', 'Items Count', 'Payment Method', 'Grand Total (INR)', 'Cashier'];
+    const rows = this.salesHistory.map(s => [
+      s.invoiceNo,
+      new Date(s.createdAt).toLocaleString(),
+      Array.isArray(s.items) ? s.items.length : 0,
+      `"${s.paymentMethod || 'cash'}"`,
+      s.grandTotal.toFixed(2),
+      `"${s.cashierName || 'Cashier'}"`
+    ]);
+
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `QuickBill_Sales_Report_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   }
 
   closeExpenseModal() {
