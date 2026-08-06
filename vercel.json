@@ -1,12 +1,13 @@
 {
   "version": 2,
-  "framework": null,
-  "buildCommand": "echo 'No build step required'",
-  "outputDirectory": "client",
   "rewrites": [
     {
       "source": "/api/(.*)",
       "destination": "/api/index.js"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/client/$1"
     }
   ]
 }
