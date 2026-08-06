@@ -6,7 +6,26 @@ const PREDEFINED_PRODUCTS = [
   { id: '3', sku: 'SKU-1003', barcode: '8901030384126', name: 'Basmati Rice 5kg', category: 'Grains', price: 450, cost_price: 380, stock_quantity: 8, min_stock_threshold: 3, expiry_date: '2027-02-15', unit: 'bag', image_url: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&q=80' },
   { id: '4', sku: 'SKU-1004', barcode: '8901030384133', name: 'Dark Roast Coffee 250g', category: 'Beverages', price: 320, cost_price: 240, stock_quantity: 3, min_stock_threshold: 5, expiry_date: '2026-11-10', unit: 'pcs', image_url: 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=400&q=80' },
   { id: '5', sku: 'SKU-1005', barcode: '8901030384140', name: 'Extra Virgin Olive Oil 500ml', category: 'Oils', price: 580, cost_price: 460, stock_quantity: 12, min_stock_threshold: 4, expiry_date: '2026-12-25', unit: 'pcs', image_url: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&q=80' },
-  { id: '6', sku: 'SKU-1006', barcode: '8901030384157', name: 'Amul Butter 500g', category: 'Dairy', price: 275, cost_price: 220, stock_quantity: 20, min_stock_threshold: 5, expiry_date: '2026-09-05', unit: 'pcs', image_url: 'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=400&q=80' }
+  { id: '6', sku: 'SKU-1006', barcode: '8901030384157', name: 'Amul Butter 500g', category: 'Dairy', price: 275, cost_price: 220, stock_quantity: 20, min_stock_threshold: 5, expiry_date: '2026-09-05', unit: 'pcs', image_url: 'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=400&q=80' },
+  { id: '7', sku: 'SKU-1007', barcode: '8901030384164', name: 'Cheddar Cheese Slices 200g', category: 'Dairy', price: 180, cost_price: 135, stock_quantity: 18, min_stock_threshold: 4, expiry_date: '2026-09-20', unit: 'pcs', image_url: 'https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=400&q=80' },
+  { id: '8', sku: 'SKU-1008', barcode: '8901030384171', name: 'Greek Yogurt Blueberry 150g', category: 'Dairy', price: 75, cost_price: 52, stock_quantity: 30, min_stock_threshold: 6, expiry_date: '2026-08-25', unit: 'pcs', image_url: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&q=80' },
+  { id: '9', sku: 'SKU-1009', barcode: '8901030384188', name: 'Multigrain Digestives 250g', category: 'Bakery', price: 60, cost_price: 42, stock_quantity: 25, min_stock_threshold: 5, expiry_date: '2026-10-15', unit: 'pack', image_url: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=400&q=80' },
+  { id: '10', sku: 'SKU-1010', barcode: '8901030384195', name: 'Butter Croissants 2pcs', category: 'Bakery', price: 110, cost_price: 75, stock_quantity: 14, min_stock_threshold: 3, expiry_date: '2026-08-12', unit: 'pack', image_url: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400&q=80' },
+  { id: '11', sku: 'SKU-1011', barcode: '8901030384201', name: 'Organic Quinoa 500g', category: 'Grains', price: 299, cost_price: 210, stock_quantity: 16, min_stock_threshold: 4, expiry_date: '2027-01-30', unit: 'pcs', image_url: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&q=80' },
+  { id: '12', sku: 'SKU-1012', barcode: '8901030384218', name: 'Rolled Oats 1kg', category: 'Grains', price: 195, cost_price: 140, stock_quantity: 22, min_stock_threshold: 5, expiry_date: '2026-12-01', unit: 'pcs', image_url: 'https://images.unsplash.com/photo-1517093728432-a0440f8d4538?w=400&q=80' },
+  { id: '13', sku: 'SKU-1013', barcode: '8901030384225', name: 'Organic Green Tea 25 Bags', category: 'Beverages', price: 165, cost_price: 115, stock_quantity: 25, min_stock_threshold: 5, expiry_date: '2027-04-10', unit: 'box', image_url: 'https://images.unsplash.com/photo-1597481499750-3e6b22637e12?w=400&q=80' },
+  { id: '14', sku: 'SKU-1014', barcode: '8901030384232', name: 'Fresh Orange Juice 1L', category: 'Beverages', price: 135, cost_price: 95, stock_quantity: 19, min_stock_threshold: 4, expiry_date: '2026-08-20', unit: 'bottle', image_url: 'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=400&q=80' },
+  { id: '15', sku: 'SKU-1015', barcode: '8901030384249', name: 'Cold Brew Black Coffee 300ml', category: 'Beverages', price: 90, cost_price: 60, stock_quantity: 15, min_stock_threshold: 5, expiry_date: '2026-09-15', unit: 'can', image_url: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=400&q=80' },
+  { id: '16', sku: 'SKU-1016', barcode: '8901030384256', name: 'Sunflower Cooking Oil 1L', category: 'Oils', price: 170, cost_price: 130, stock_quantity: 35, min_stock_threshold: 8, expiry_date: '2027-03-01', unit: 'pouch', image_url: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&q=80' },
+  { id: '17', sku: 'SKU-1017', barcode: '8901030384263', name: 'Cold Pressed Mustard Oil 1L', category: 'Oils', price: 210, cost_price: 160, stock_quantity: 18, min_stock_threshold: 5, expiry_date: '2027-02-28', unit: 'bottle', image_url: 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400&q=80' },
+  { id: '18', sku: 'SKU-1018', barcode: '8901030384270', name: 'California Almonds 500g', category: 'Snacks', price: 490, cost_price: 390, stock_quantity: 12, min_stock_threshold: 3, expiry_date: '2027-01-15', unit: 'pack', image_url: 'https://images.unsplash.com/photo-1508061252229-8736340248c8?w=400&q=80' },
+  { id: '19', sku: 'SKU-1019', barcode: '8901030384287', name: 'Salted Roasted Cashews 250g', category: 'Snacks', price: 340, cost_price: 260, stock_quantity: 14, min_stock_threshold: 4, expiry_date: '2026-12-15', unit: 'pack', image_url: 'https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400&q=80' },
+  { id: '20', sku: 'SKU-1020', barcode: '8901030384294', name: 'Dark Chocolate 70% 100g', category: 'Snacks', price: 150, cost_price: 100, stock_quantity: 40, min_stock_threshold: 10, expiry_date: '2027-05-20', unit: 'bar', image_url: 'https://images.unsplash.com/photo-1511381939415-e44015466834?w=400&q=80' },
+  { id: '21', sku: 'SKU-1021', barcode: '8901030384300', name: 'Cream & Onion Potato Chips', category: 'Snacks', price: 35, cost_price: 22, stock_quantity: 50, min_stock_threshold: 10, expiry_date: '2026-11-30', unit: 'pack', image_url: 'https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&q=80' },
+  { id: '22', sku: 'SKU-1022', barcode: '8901030384317', name: 'Herbal Shampoo 400ml', category: 'Personal Care', price: 240, cost_price: 175, stock_quantity: 15, min_stock_threshold: 4, expiry_date: '2028-01-01', unit: 'bottle', image_url: 'https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?w=400&q=80' },
+  { id: '23', sku: 'SKU-1023', barcode: '8901030384324', name: 'Pure Organic Honey 500g', category: 'Grains', price: 299, cost_price: 210, stock_quantity: 20, min_stock_threshold: 5, expiry_date: '2028-06-01', unit: 'jar', image_url: 'https://images.unsplash.com/photo-1587049352846-4a222e784d3b?w=400&q=80' },
+  { id: '24', sku: 'SKU-1024', barcode: '8901030384331', name: 'Alphonso Mango Pulp 1L', category: 'Beverages', price: 120, cost_price: 85, stock_quantity: 30, min_stock_threshold: 6, expiry_date: '2026-10-30', unit: 'can', image_url: 'https://images.unsplash.com/photo-1546173159-315724a31696?w=400&q=80' },
+  { id: '25', sku: 'SKU-1025', barcode: '8901030384348', name: 'Sparkling Water Lime 500ml', category: 'Beverages', price: 55, cost_price: 35, stock_quantity: 28, min_stock_threshold: 8, expiry_date: '2027-03-15', unit: 'bottle', image_url: 'https://images.unsplash.com/photo-1527661591475-527312dd65f5?w=400&q=80' }
 ];
 
 let mockProducts = [...PREDEFINED_PRODUCTS];
@@ -53,7 +72,7 @@ exports.getProducts = async (req, res, next) => {
         if (!error && data && data.length > 0) {
           products = data.map(formatProduct);
         } else if (!error && data && data.length === 0) {
-          console.log('[Supabase Auto-Seed]: Populating database with predefined products...');
+          console.log('[Supabase Auto-Seed]: Populating database with 25 predefined products...');
           const seedPayload = PREDEFINED_PRODUCTS.map(p => ({
             sku: p.sku,
             barcode: p.barcode,
@@ -461,4 +480,5 @@ exports.getDeadStockAnalysis = async (req, res, next) => {
   }
 };
 
+exports.PREDEFINED_PRODUCTS = PREDEFINED_PRODUCTS;
 exports.mockProducts = mockProducts;

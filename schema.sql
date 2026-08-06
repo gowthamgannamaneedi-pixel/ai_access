@@ -72,14 +72,34 @@ CREATE TABLE IF NOT EXISTS public.expenses (
 -- Index barcode for high-speed POS scanning lookup
 CREATE INDEX IF NOT EXISTS idx_products_barcode ON public.products(barcode);
 
--- Seed Default Initial Products
+-- Seed 25 Predefined Initial Products
 INSERT INTO public.products (sku, barcode, name, category, price, cost_price, stock_quantity, min_stock_threshold, expiry_date, unit, image_url)
 VALUES
   ('SKU-1001', '8901030384102', 'Organic Fresh Milk 1L', 'Dairy', 65.00, 50.00, 24, 5, CURRENT_DATE + INTERVAL '7 days', 'pcs', 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&q=80'),
   ('SKU-1002', '8901030384119', 'Whole Wheat Bread 400g', 'Bakery', 45.00, 32.00, 15, 5, CURRENT_DATE + INTERVAL '12 days', 'pcs', 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&q=80'),
   ('SKU-1003', '8901030384126', 'Basmati Rice 5kg', 'Grains', 450.00, 380.00, 8, 3, CURRENT_DATE + INTERVAL '180 days', 'bag', 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&q=80'),
   ('SKU-1004', '8901030384133', 'Dark Roast Coffee 250g', 'Beverages', 320.00, 240.00, 3, 5, CURRENT_DATE + INTERVAL '90 days', 'pcs', 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=400&q=80'),
-  ('SKU-1005', '8901030384140', 'Extra Virgin Olive Oil 500ml', 'Oils', 580.00, 460.00, 12, 4, CURRENT_DATE + INTERVAL '120 days', 'pcs', 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&q=80')
+  ('SKU-1005', '8901030384140', 'Extra Virgin Olive Oil 500ml', 'Oils', 580.00, 460.00, 12, 4, CURRENT_DATE + INTERVAL '120 days', 'pcs', 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&q=80'),
+  ('SKU-1006', '8901030384157', 'Amul Butter 500g', 'Dairy', 275.00, 220.00, 20, 5, CURRENT_DATE + INTERVAL '30 days', 'pcs', 'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=400&q=80'),
+  ('SKU-1007', '8901030384164', 'Cheddar Cheese Slices 200g', 'Dairy', 180.00, 135.00, 18, 4, CURRENT_DATE + INTERVAL '45 days', 'pcs', 'https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=400&q=80'),
+  ('SKU-1008', '8901030384171', 'Greek Yogurt Blueberry 150g', 'Dairy', 75.00, 52.00, 30, 6, CURRENT_DATE + INTERVAL '15 days', 'pcs', 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&q=80'),
+  ('SKU-1009', '8901030384188', 'Multigrain Digestives 250g', 'Bakery', 60.00, 42.00, 25, 5, CURRENT_DATE + INTERVAL '60 days', 'pack', 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=400&q=80'),
+  ('SKU-1010', '8901030384195', 'Butter Croissants 2pcs', 'Bakery', 110.00, 75.00, 14, 3, CURRENT_DATE + INTERVAL '5 days', 'pack', 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400&q=80'),
+  ('SKU-1011', '8901030384201', 'Organic Quinoa 500g', 'Grains', 299.00, 210.00, 16, 4, CURRENT_DATE + INTERVAL '150 days', 'pcs', 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&q=80'),
+  ('SKU-1012', '8901030384218', 'Rolled Oats 1kg', 'Grains', 195.00, 140.00, 22, 5, CURRENT_DATE + INTERVAL '120 days', 'pcs', 'https://images.unsplash.com/photo-1517093728432-a0440f8d4538?w=400&q=80'),
+  ('SKU-1013', '8901030384225', 'Organic Green Tea 25 Bags', 'Beverages', 165.00, 115.00, 25, 5, CURRENT_DATE + INTERVAL '200 days', 'box', 'https://images.unsplash.com/photo-1597481499750-3e6b22637e12?w=400&q=80'),
+  ('SKU-1014', '8901030384232', 'Fresh Orange Juice 1L', 'Beverages', 135.00, 95.00, 19, 4, CURRENT_DATE + INTERVAL '14 days', 'bottle', 'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=400&q=80'),
+  ('SKU-1015', '8901030384249', 'Cold Brew Black Coffee 300ml', 'Beverages', 90.00, 60.00, 15, 5, CURRENT_DATE + INTERVAL '40 days', 'can', 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=400&q=80'),
+  ('SKU-1016', '8901030384256', 'Sunflower Cooking Oil 1L', 'Oils', 170.00, 130.00, 35, 8, CURRENT_DATE + INTERVAL '180 days', 'pouch', 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&q=80'),
+  ('SKU-1017', '8901030384263', 'Cold Pressed Mustard Oil 1L', 'Oils', 210.00, 160.00, 18, 5, CURRENT_DATE + INTERVAL '180 days', 'bottle', 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400&q=80'),
+  ('SKU-1018', '8901030384270', 'California Almonds 500g', 'Snacks', 490.00, 390.00, 12, 3, CURRENT_DATE + INTERVAL '150 days', 'pack', 'https://images.unsplash.com/photo-1508061252229-8736340248c8?w=400&q=80'),
+  ('SKU-1019', '8901030384287', 'Salted Roasted Cashews 250g', 'Snacks', 340.00, 260.00, 14, 4, CURRENT_DATE + INTERVAL '120 days', 'pack', 'https://images.unsplash.com/photo-1509358271058-acd01cc9386a?w=400&q=80'),
+  ('SKU-1020', '8901030384294', 'Dark Chocolate 70% 100g', 'Snacks', 150.00, 100.00, 40, 10, CURRENT_DATE + INTERVAL '240 days', 'bar', 'https://images.unsplash.com/photo-1511381939415-e44015466834?w=400&q=80'),
+  ('SKU-1021', '8901030384300', 'Cream & Onion Potato Chips', 'Snacks', 35.00, 22.00, 50, 10, CURRENT_DATE + INTERVAL '90 days', 'pack', 'https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400&q=80'),
+  ('SKU-1022', '8901030384317', 'Herbal Shampoo 400ml', 'Personal Care', 240.00, 175.00, 15, 4, CURRENT_DATE + INTERVAL '365 days', 'bottle', 'https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?w=400&q=80'),
+  ('SKU-1023', '8901030384324', 'Pure Organic Honey 500g', 'Grains', 299.00, 210.00, 20, 5, CURRENT_DATE + INTERVAL '500 days', 'jar', 'https://images.unsplash.com/photo-1587049352846-4a222e784d3b?w=400&q=80'),
+  ('SKU-1024', '8901030384331', 'Alphonso Mango Pulp 1L', 'Beverages', 120.00, 85.00, 30, 6, CURRENT_DATE + INTERVAL '90 days', 'can', 'https://images.unsplash.com/photo-1546173159-315724a31696?w=400&q=80'),
+  ('SKU-1025', '8901030384348', 'Sparkling Water Lime 500ml', 'Beverages', 55.00, 35.00, 28, 8, CURRENT_DATE + INTERVAL '180 days', 'bottle', 'https://images.unsplash.com/photo-1527661591475-527312dd65f5?w=400&q=80')
 ON CONFLICT (barcode) DO NOTHING;
 
 -- Seed Sample Expenses
