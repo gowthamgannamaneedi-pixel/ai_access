@@ -369,11 +369,12 @@ class POSApp {
 
   // --- AUTHENTICATION & LOGIN PAGE LANDING ---
   async checkAuthentication() {
+    const isSessionActive = sessionStorage.getItem('qb_active_session') === 'true';
     const token = API.getToken();
     const authView = document.getElementById('auth-view');
     const appView = document.getElementById('app-view');
 
-    if (!token) {
+    if (!isSessionActive || !token) {
       this.showLoginView();
       return;
     }
@@ -399,13 +400,14 @@ class POSApp {
         this.showLoginView();
       }
     } catch (err) {
-      console.warn('[Auth Check Error]: Invalid or expired token, redirecting to login...', err.message);
+      console.warn('[Auth Check Error]: Invalid or expired session, redirecting to login...', err.message);
       this.showLoginView();
     }
   }
 
   showLoginView() {
     API.removeToken();
+    sessionStorage.removeItem('qb_active_session');
     this.currentUser = null;
     const authView = document.getElementById('auth-view');
     const appView = document.getElementById('app-view');
@@ -443,6 +445,7 @@ class POSApp {
         const res = await API.login(email, password);
         if (res.token) {
           API.setToken(res.token);
+          sessionStorage.setItem('qb_active_session', 'true');
           this.currentUser = res.user;
           document.getElementById('cashier-name-label').innerText = res.user.name;
           document.getElementById('auth-view').style.display = 'none';
@@ -468,6 +471,7 @@ class POSApp {
         const res = await API.register(userData);
         if (res.token) {
           API.setToken(res.token);
+          sessionStorage.setItem('qb_active_session', 'true');
           this.currentUser = res.user;
           document.getElementById('cashier-name-label').innerText = res.user.name;
           document.getElementById('auth-view').style.display = 'none';
