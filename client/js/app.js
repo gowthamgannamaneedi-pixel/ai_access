@@ -311,6 +311,7 @@ class POSApp {
   async init() {
     this.loaderStartTime = Date.now();
     this.setupTabNavigation();
+    this.setup3DParallaxTilt();
     this.checkAuthentication();
     this.registerServiceWorker();
 
@@ -320,6 +321,27 @@ class POSApp {
 
     // Apply translations across UI
     this.applyTranslations(this.currentLang);
+  }
+
+  setup3DParallaxTilt() {
+    const card = document.getElementById('main-auth-card');
+    const container = document.getElementById('auth-view');
+    if (!container || !card) return;
+
+    container.addEventListener('mousemove', (e) => {
+      if (card.classList.contains('success-3d-active')) return;
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      const rotX = (-y / (rect.height / 2)) * 8;
+      const rotY = (x / (rect.width / 2)) * 8;
+      card.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(10px)`;
+    });
+
+    container.addEventListener('mouseleave', () => {
+      if (card.classList.contains('success-3d-active')) return;
+      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+    });
   }
 
   t(key) {
@@ -516,7 +538,10 @@ class POSApp {
         return;
       }
 
-      // Step 1: Transform button into glowing 3D state
+      // Step 1: Transform button into glowing 3D state & start laser scan
+      const laserScan = document.getElementById('holographic-laser-scan');
+      if (laserScan) laserScan.classList.add('scanning');
+
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.classList.add('btn-3d-glowing');
@@ -528,6 +553,7 @@ class POSApp {
         const res = await API.login(email, password);
 
         if (res && res.token) {
+          if (laserScan) laserScan.classList.remove('scanning');
           // AUTH SUCCESS! Trigger 3D Vision Pro / Tesla Lift & Orbit Sequence
           API.setToken(res.token);
           sessionStorage.setItem('qb_active_session', 'true');
@@ -615,6 +641,8 @@ class POSApp {
         }
       } catch (err) {
         // AUTH FAILURE! Trigger 3D Shake & Soft Red Flash Glow
+        if (laserScan) laserScan.classList.remove('scanning');
+
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.classList.remove('btn-3d-glowing');

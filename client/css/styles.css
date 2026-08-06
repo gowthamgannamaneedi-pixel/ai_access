@@ -75,43 +75,75 @@ body {
 /* APPLE VISION PRO & TESLA GRADE 3D LOGIN ANIMATIONS     */
 /* ====================================================== */
 
-.auth-page-container {
-  perspective: 1200px;
-  perspective-origin: 50% 50%;
-  position: relative;
-  overflow: hidden;
+/* Ambient Background Light Orbs */
+.bg-ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  opacity: 0.55;
+  z-index: 0;
+  animation: floatOrb 8s ease-in-out infinite alternate;
+}
+.bg-ambient-orb.orb-1 { width: 380px; height: 380px; background: rgba(37, 99, 235, 0.18); top: -10%; left: -5%; }
+.bg-ambient-orb.orb-2 { width: 420px; height: 420px; background: rgba(168, 85, 247, 0.15); bottom: -10%; right: -5%; animation-delay: 3s; }
+.bg-ambient-orb.orb-3 { width: 320px; height: 320px; background: rgba(56, 189, 248, 0.2); top: 35%; right: 15%; animation-delay: 5s; }
+
+@keyframes floatOrb {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(45px, -45px) scale(1.15); }
 }
 
-/* 3D Card States */
-.auth-card {
-  transform-style: preserve-3d;
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.8s ease, border-color 0.4s ease;
-  will-change: transform, box-shadow;
+/* Holographic Laser Scanning Beam Line */
+.holographic-laser {
+  position: absolute;
+  left: -10%;
+  width: 120%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #38BDF8, #2563EB, #38BDF8, transparent);
+  box-shadow: 0 0 15px #38BDF8, 0 0 30px #2563EB;
+  z-index: 45;
+  opacity: 0;
+  pointer-events: none;
 }
 
-/* 3D Success Lifting & Floating Tilt */
-.auth-card.success-3d-active {
-  transform: rotateX(8deg) rotateY(-6deg) translateZ(40px) scale(1.02);
-  box-shadow: 0 30px 70px -15px rgba(37, 99, 235, 0.35), 0 20px 40px -20px rgba(0, 0, 0, 0.3) !important;
-  border-color: rgba(37, 99, 235, 0.6) !important;
-  animation: float3DCard 3s ease-in-out infinite alternate;
+.holographic-laser.scanning {
+  opacity: 1;
+  animation: laserScan 1.6s ease-in-out infinite alternate;
 }
 
-@keyframes float3DCard {
-  0% { transform: rotateX(8deg) rotateY(-6deg) translateZ(40px) translateY(0px) scale(1.02); }
-  50% { transform: rotateX(12deg) rotateY(-2deg) translateZ(55px) translateY(-8px) scale(1.03); }
-  100% { transform: rotateX(6deg) rotateY(-10deg) translateZ(35px) translateY(4px) scale(1.015); }
+@keyframes laserScan {
+  0% { top: 0%; }
+  100% { top: 98%; }
 }
 
-/* 3D Logo Pop Out & Rotation */
-.auth-brand img {
-  transform-style: preserve-3d;
-  transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.8s ease;
+/* Expanding Energy Shockwave Rings */
+.shockwave-ring {
+  position: absolute;
+  inset: -15px;
+  border-radius: 50%;
+  border: 2px solid rgba(56, 189, 248, 0.6);
+  pointer-events: none;
+  animation: pulseShockwave 2s cubic-bezier(0.1, 0.8, 0.3, 1) infinite;
+}
+.shockwave-ring.r2 { animation-delay: 0.65s; }
+.shockwave-ring.r3 { animation-delay: 1.3s; }
+
+@keyframes pulseShockwave {
+  0% { transform: scale(0.6); opacity: 1; border-color: #38BDF8; }
+  100% { transform: scale(2.4); opacity: 0; border-color: rgba(37, 99, 235, 0); }
 }
 
-.auth-card.success-3d-active .auth-brand img {
-  transform: translateZ(75px) scale(1.15) rotateZ(360deg);
-  filter: drop-shadow(0 12px 24px rgba(37, 99, 235, 0.5)) drop-shadow(0 0 20px rgba(37, 99, 235, 0.4)) !important;
+/* Glassmorphism Card Glare Specular Reflection */
+.auth-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.1) 100%);
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0.6;
+  transition: opacity 0.3s ease;
 }
 
 /* 3D Glowing Button State */
