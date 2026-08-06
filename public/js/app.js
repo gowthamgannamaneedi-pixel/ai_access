@@ -309,6 +309,7 @@ class POSApp {
   }
 
   async init() {
+    this.loaderStartTime = Date.now();
     this.setupTabNavigation();
     this.checkAuthentication();
     this.registerServiceWorker();
@@ -369,6 +370,7 @@ class POSApp {
 
   // --- PRE-LOADER SCREEN ENGINE ---
   showLoader(statusText = 'Initializing Enterprise POS Engine...') {
+    this.loaderStartTime = Date.now();
     const loader = document.getElementById('app-loader');
     const text = document.getElementById('loader-status-text');
     if (text) text.innerText = statusText;
@@ -379,15 +381,20 @@ class POSApp {
     }
   }
 
-  hideLoader() {
-    const loader = document.getElementById('app-loader');
-    if (loader) {
-      loader.style.opacity = '0';
-      loader.style.visibility = 'hidden';
-      setTimeout(() => {
-        loader.style.display = 'none';
-      }, 400);
-    }
+  hideLoader(minDelayMs = 1200) {
+    const elapsed = Date.now() - (this.loaderStartTime || Date.now());
+    const remainingDelay = Math.max(0, minDelayMs - elapsed);
+
+    setTimeout(() => {
+      const loader = document.getElementById('app-loader');
+      if (loader) {
+        loader.style.opacity = '0';
+        loader.style.visibility = 'hidden';
+        setTimeout(() => {
+          loader.style.display = 'none';
+        }, 400);
+      }
+    }, remainingDelay);
   }
 
   // --- AUTHENTICATION & LOGIN PAGE LANDING ---
