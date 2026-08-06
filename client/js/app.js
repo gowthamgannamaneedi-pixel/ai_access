@@ -857,15 +857,20 @@ class POSApp {
   }
 
   closeScannerModal() {
+    // 1. Instantly hide modal UI overlay first
+    const modal = document.getElementById('scanner-modal');
+    if (modal) modal.classList.remove('active');
+
+    // 2. Clean up camera scanner in background
     if (this.html5QrCode) {
       const scanner = this.html5QrCode;
       this.html5QrCode = null;
       try {
-        scanner.stop().then(() => scanner.clear()).catch(() => {});
+        scanner.stop().catch(() => {}).then(() => {
+          try { scanner.clear(); } catch (e) {}
+        });
       } catch (e) {}
     }
-    const modal = document.getElementById('scanner-modal');
-    if (modal) modal.classList.remove('active');
   }
 
   submitManualScan() {

@@ -421,9 +421,9 @@
     </main>
 
     <!-- MODAL 1: Barcode Scanner Camera & USB Overlay -->
-    <div id="scanner-modal" class="modal-overlay">
-      <div class="modal-card" style="max-width:500px;">
-        <button class="modal-close" onclick="window.POS_APP.closeScannerModal()">✕</button>
+    <div id="scanner-modal" class="modal-overlay" onclick="if(event.target===this){ this.classList.remove('active'); if(window.POS_APP) window.POS_APP.closeScannerModal(); }">
+      <div class="modal-card" style="max-width:500px;" onclick="event.stopPropagation();">
+        <button class="modal-close" onclick="document.getElementById('scanner-modal').classList.remove('active'); if(window.POS_APP) window.POS_APP.closeScannerModal();">✕</button>
         <h3 style="margin-bottom:0.75rem;" data-i18n="scan_modal_title">📷 Barcode Scanner Terminal</h3>
         
         <!-- Live Camera Container -->
@@ -445,14 +445,14 @@
         <div style="margin-top:0.85rem;">
           <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:0.35rem;">Quick Test Barcode Presets:</label>
           <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
-            <button onclick="window.POS_APP.handleBarcodeScanResult('8901030384102'); window.POS_APP.closeScannerModal();" style="background:var(--bg-dark); border:1px solid var(--border-color); color:var(--text-main); padding:0.3rem 0.6rem; border-radius:12px; font-size:0.75rem; cursor:pointer;">🥛 Milk (8901030384102)</button>
-            <button onclick="window.POS_APP.handleBarcodeScanResult('8901030384119'); window.POS_APP.closeScannerModal();" style="background:var(--bg-dark); border:1px solid var(--border-color); color:var(--text-main); padding:0.3rem 0.6rem; border-radius:12px; font-size:0.75rem; cursor:pointer;">🍞 Bread (8901030384119)</button>
-            <button onclick="window.POS_APP.handleBarcodeScanResult('8901030384126'); window.POS_APP.closeScannerModal();" style="background:var(--bg-dark); border:1px solid var(--border-color); color:var(--text-main); padding:0.3rem 0.6rem; border-radius:12px; font-size:0.75rem; cursor:pointer;">🌾 Rice (8901030384126)</button>
-            <button onclick="window.POS_APP.handleBarcodeScanResult('8901030384133'); window.POS_APP.closeScannerModal();" style="background:var(--bg-dark); border:1px solid var(--border-color); color:var(--text-main); padding:0.3rem 0.6rem; border-radius:12px; font-size:0.75rem; cursor:pointer;">☕ Coffee (8901030384133)</button>
+            <button onclick="window.POS_APP.handleBarcodeScanResult('8901030384102'); document.getElementById('scanner-modal').classList.remove('active'); window.POS_APP.closeScannerModal();" style="background:var(--bg-dark); border:1px solid var(--border-color); color:var(--text-main); padding:0.3rem 0.6rem; border-radius:12px; font-size:0.75rem; cursor:pointer;">🥛 Milk (8901030384102)</button>
+            <button onclick="window.POS_APP.handleBarcodeScanResult('8901030384119'); document.getElementById('scanner-modal').classList.remove('active'); window.POS_APP.closeScannerModal();" style="background:var(--bg-dark); border:1px solid var(--border-color); color:var(--text-main); padding:0.3rem 0.6rem; border-radius:12px; font-size:0.75rem; cursor:pointer;">🍞 Bread (8901030384119)</button>
+            <button onclick="window.POS_APP.handleBarcodeScanResult('8901030384126'); document.getElementById('scanner-modal').classList.remove('active'); window.POS_APP.closeScannerModal();" style="background:var(--bg-dark); border:1px solid var(--border-color); color:var(--text-main); padding:0.3rem 0.6rem; border-radius:12px; font-size:0.75rem; cursor:pointer;">🌾 Rice (8901030384126)</button>
+            <button onclick="window.POS_APP.handleBarcodeScanResult('8901030384133'); document.getElementById('scanner-modal').classList.remove('active'); window.POS_APP.closeScannerModal();" style="background:var(--bg-dark); border:1px solid var(--border-color); color:var(--text-main); padding:0.3rem 0.6rem; border-radius:12px; font-size:0.75rem; cursor:pointer;">☕ Coffee (8901030384133)</button>
           </div>
         </div>
 
-        <button onclick="window.POS_APP.closeScannerModal()" style="width:100%; margin-top:1rem; padding:0.7rem; background:var(--bg-dark); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-md); font-weight:600; cursor:pointer; font-size:0.88rem;">
+        <button onclick="document.getElementById('scanner-modal').classList.remove('active'); if(window.POS_APP) window.POS_APP.closeScannerModal();" style="width:100%; margin-top:1rem; padding:0.7rem; background:var(--bg-dark); border:1px solid var(--border-color); color:var(--text-main); border-radius:var(--radius-md); font-weight:600; cursor:pointer; font-size:0.88rem;">
           ✕ Close / Cancel Barcode Scanner
         </button>
       </div>
