@@ -1180,10 +1180,13 @@ class POSApp {
     const productData = {
       name: document.getElementById('prod-name').value,
       barcode: targetBarcode,
+      sku: `SKU-${Math.floor(1000 + Math.random() * 9000)}`,
       category: document.getElementById('prod-category').value,
       price: parseFloat(document.getElementById('prod-price').value),
       costPrice: parseFloat(document.getElementById('prod-cost').value || 0),
       stockQuantity: parseInt(document.getElementById('prod-stock').value),
+      minStockThreshold: parseInt(document.getElementById('prod-min-stock')?.value || 5),
+      expiryDate: document.getElementById('prod-expiry')?.value || null,
       imageUrl: imageUrl
     };
 
@@ -1197,23 +1200,36 @@ class POSApp {
         savedProduct = res.product;
       }
 
+      const itemToInsert = savedProduct || { ...productData, _id: String(Date.now()), id: String(Date.now()) };
+
+      // Instantly update local state in real-time
+      const existingIdx = this.products.findIndex(p => p._id === itemToInsert._id || p.barcode === targetBarcode);
+      if (existingIdx !== -1) {
+        this.products[existingIdx] = { ...this.products[existingIdx], ...itemToInsert };
+      } else {
+        this.products.unshift(itemToInsert);
+      }
+
       this.closeProductModal();
-      await this.loadProducts();
+      this.renderProductsGrid();
+      this.renderInventoryTable();
 
       // Automatically add to billing cart if this product was created via barcode scan!
-      const newlyAdded = this.products.find(p => p.barcode === targetBarcode) || savedProduct || productData;
+      const newlyAdded = this.products.find(p => p.barcode === targetBarcode) || itemToInsert;
       if (newlyAdded && (!id || this.autoAddToCartBarcode === targetBarcode)) {
         this.playScanBeep();
         this.addToCart(newlyAdded);
 
         const toast = document.getElementById('ai-toast');
         if (toast) {
-          toast.innerText = `✨ Product "${newlyAdded.name}" saved & automatically added to your cart!`;
+          toast.innerText = `✨ Product "${newlyAdded.name}" saved to Inventory & added to cart!`;
           toast.style.display = 'block';
           setTimeout(() => toast.style.display = 'none', 3500);
         }
       }
       this.autoAddToCartBarcode = null;
+      await this.loadProducts();
+      this.refreshDashboard();
     } catch (err) {
       alert('Error saving product: ' + err.message);
     }

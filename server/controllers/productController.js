@@ -100,6 +100,11 @@ exports.getProducts = async (req, res, next) => {
         const matchCat = !category || category === 'All' || p.category === category;
         return matchSearch && matchCat;
       }).map(formatProduct);
+    } else {
+      // Merge any newly created mockProducts that are not yet in Supabase
+      const existingBarcodes = new Set(products.map(p => p.barcode));
+      const extraMocks = mockProducts.filter(m => !existingBarcodes.has(m.barcode)).map(formatProduct);
+      products = [...extraMocks, ...products];
     }
 
     res.json({ success: true, count: products.length, products });
