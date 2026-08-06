@@ -864,7 +864,8 @@ class POSApp {
         scanner.stop().then(() => scanner.clear()).catch(() => {});
       } catch (e) {}
     }
-    document.getElementById('scanner-modal').classList.add('active');
+    const modal = document.getElementById('scanner-modal');
+    if (modal) modal.classList.remove('active');
   }
 
   submitManualScan() {
