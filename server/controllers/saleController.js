@@ -39,11 +39,14 @@ const formatSale = (s) => ({
 // @route POST /api/sales
 exports.createSale = async (req, res, next) => {
   try {
-    const { items, subtotal, tax, discount, grandTotal, paymentMethod, customer, cashierName } = req.body;
+    const { items, subtotal, tax, discount, grandTotal, total, paymentMethod, customer, cashierName } = req.body;
 
     if (!items || items.length === 0) {
       return res.status(400).json({ success: false, message: 'Cart items cannot be empty' });
     }
+
+    const calculatedTotal = Number(subtotal || 0) + Number(tax || 0) - Number(discount || 0);
+    const finalGrandTotal = Number(grandTotal ?? total ?? calculatedTotal);
 
     const invoiceNo = `INV-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
@@ -53,7 +56,7 @@ exports.createSale = async (req, res, next) => {
       subtotal: Number(subtotal),
       tax: Number(tax || 0),
       discount: Number(discount || 0),
-      grand_total: Number(grandTotal),
+      grand_total: finalGrandTotal,
       payment_method: paymentMethod || 'cash',
       customer: customer || { name: 'Walk-in Customer', phone: '' },
       cashier_name: cashierName || (req.user ? req.user.name : 'Cashier')

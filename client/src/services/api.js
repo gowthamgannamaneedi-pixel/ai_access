@@ -1,6 +1,13 @@
 // React API Client for QuickBill POS Backend
 const getApiBaseUrl = () => {
   if (typeof window === 'undefined') return '/api';
+
+  // Check VITE_API_URL environment variable for production Render backend URL
+  if (import.meta && import.meta.env && import.meta.env.VITE_API_URL) {
+    const envUrl = import.meta.env.VITE_API_URL.replace(/\/$/, '');
+    return envUrl.endsWith('/api') ? envUrl : `${envUrl}/api`;
+  }
+
   const { hostname, port, protocol } = window.location;
   if (protocol === 'file:' || ((hostname === 'localhost' || hostname === '127.0.0.1') && port !== '5000' && port !== '')) {
     return 'http://localhost:5000/api';

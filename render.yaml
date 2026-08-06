@@ -7,12 +7,18 @@ services:
     startCommand: npm start
     envVars:
       - key: PORT
-        value: 5000
+        value: 10000
       - key: NODE_ENV
         value: production
-      - key: MONGO_URI
-        sync: false
+      - key: SUPABASE_URL
+        value: https://dhsqzvnstxgojhvcqrtz.supabase.co
+      - key: SUPABASE_ANON_KEY
+        value: sb_publishable_k4vYV6CgtleF70nYuzfmKw_IvAed86O
       - key: JWT_SECRET
-        generateValue: true
+        value: quickbill_super_secret_jwt_key_2026_safe
+      - key: JWT_EXPIRE
+        value: 30d
       - key: GEMINI_API_KEY
-        sync: false
+        value: AQ.Ab8RN6IcQAXm-Dsi6mw9ogldioX-1htItXS7VZxvW897hNlMEg
+      - key: CLIENT_URL
+        value: "*"
