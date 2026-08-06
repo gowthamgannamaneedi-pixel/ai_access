@@ -1,0 +1,1302 @@
+// QuickBill POS - Main Application Controller with Full Multi-Language i18n Engine
+
+const TRANSLATIONS = {
+  en: {
+    sign_in: "Sign In",
+    register_cashier: "Register Cashier",
+    email_label: "Email Address",
+    password_label: "Password",
+    secure_login: "🔒 Secure Login",
+    demo_login: "⚡ Quick Demo Cashier Login",
+    face_id_login: "👤 Face ID Login",
+    otp_login: "📱 OTP Login",
+    full_name: "Full Name",
+    role_label: "Role",
+    register_user_btn: "➕ Register New User",
+    tab_pos: "🛒 POS Terminal",
+    tab_inventory: "📦 Inventory CRUD",
+    tab_sales: "📜 Sales History",
+    tab_analytics: "📊 Analytics & AI",
+    logout: "Logout",
+    search_placeholder: "Search by product name, SKU or scan barcode...",
+    scan_barcode: "Scan Barcode",
+    all_products: "All Products",
+    current_order: "🛍️ Current Order",
+    clear_cart: "Clear Cart",
+    cart_empty_text: "Cart is empty. Click products or scan barcode to add items.",
+    subtotal: "Subtotal:",
+    tax: "Tax (5% GST):",
+    discount: "Discount (₹):",
+    grand_total: "Grand Total:",
+    pay_print: "⚡ Pay & Print Receipt",
+    inventory_title: "📦 Product Inventory Manager",
+    add_product: "➕ Add New Product",
+    th_image: "Image",
+    th_sku: "SKU / Barcode",
+    th_name: "Product Name",
+    th_category: "Category",
+    th_price: "Price",
+    th_cost: "Cost Price",
+    th_stock: "Stock",
+    th_actions: "Actions",
+    sales_title: "📜 Sales Transactions & Invoices",
+    th_inv_no: "Invoice No",
+    th_date: "Date & Time",
+    th_items_count: "Items Count",
+    th_grand_total: "Grand Total",
+    th_payment_method: "Payment Method",
+    th_cashier: "Cashier",
+    stat_revenue: "Total Sales Revenue",
+    stat_sales: "Invoices Generated",
+    stat_lowstock: "Low Stock Alerts",
+    stat_products: "Active Products",
+    revenue_chart_title: "📈 Revenue Trends (Weekly)",
+    gemini_ai_title: "🤖 Google Gemini AI Insights",
+    refresh_ai: "Refresh AI",
+    scan_modal_title: "📷 Scan Product Barcode",
+    scan_modal_desc: "Point scanner at any UPC/EAN product barcode",
+    save_product_db: "Save Product to Database",
+    print_receipt: "🖨️ Print Receipt",
+    whatsapp_bill: "💬 WhatsApp Bill"
+  },
+  es: {
+    sign_in: "Iniciar Sesión",
+    register_cashier: "Registrar Cajero",
+    email_label: "Correo Electrónico",
+    password_label: "Contraseña",
+    secure_login: "🔒 Iniciar Sesión Seguro",
+    demo_login: "⚡ Acceso Demostración Rápida",
+    face_id_login: "👤 Login por Face ID",
+    otp_login: "📱 Login por OTP",
+    full_name: "Nombre Completo",
+    role_label: "Rol",
+    register_user_btn: "➕ Registrar Nuevo Usuario",
+    tab_pos: "🛒 Terminal TPV",
+    tab_inventory: "📦 Gestión Inventario",
+    tab_sales: "📜 Historial Ventas",
+    tab_analytics: "📊 Analítica e IA",
+    logout: "Cerrar Sesión",
+    search_placeholder: "Buscar por nombre, SKU o código de barras...",
+    scan_barcode: "Escanear Código",
+    all_products: "Todos los Productos",
+    current_order: "🛍️ Pedido Actual",
+    clear_cart: "Vaciar Carrito",
+    cart_empty_text: "El carrito está vacío. Haz clic en productos para agregarlos.",
+    subtotal: "Subtotal:",
+    tax: "Impuesto (5% GST):",
+    discount: "Descuento (₹):",
+    grand_total: "Total General:",
+    pay_print: "⚡ Pagar e Imprimir",
+    inventory_title: "📦 Gestor de Inventario de Productos",
+    add_product: "➕ Agregar Producto",
+    th_image: "Imagen",
+    th_sku: "SKU / Barras",
+    th_name: "Nombre Producto",
+    th_category: "Categoría",
+    th_price: "Precio",
+    th_cost: "Precio Costo",
+    th_stock: "Stock",
+    th_actions: "Acciones",
+    sales_title: "📜 Transacciones y Facturas de Venta",
+    th_inv_no: "Nº Factura",
+    th_date: "Fecha y Hora",
+    th_items_count: "Cant. Artículos",
+    th_grand_total: "Total General",
+    th_payment_method: "Método Pago",
+    th_cashier: "Cajero",
+    stat_revenue: "Ingresos Totales de Ventas",
+    stat_sales: "Facturas Generadas",
+    stat_lowstock: "Alertas de Stock Bajo",
+    stat_products: "Productos Activos",
+    revenue_chart_title: "📈 Tendencias de Ingresos (Semanal)",
+    gemini_ai_title: "🤖 Google Gemini IA Perspectivas",
+    refresh_ai: "Actualizar IA",
+    scan_modal_title: "📷 Escanear Código de Barras",
+    scan_modal_desc: "Apunta el escáner a cualquier código UPC/EAN",
+    save_product_db: "Guardar Producto en Base de Datos",
+    print_receipt: "🖨️ Imprimir Recibo",
+    whatsapp_bill: "💬 Factura por WhatsApp"
+  },
+  hi: {
+    sign_in: "साइन इन करें",
+    register_cashier: "कैशियर रजिस्टर करें",
+    email_label: "ईमेल पता",
+    password_label: "पासवर्ड",
+    secure_login: "🔒 सुरक्षित लॉगिन",
+    demo_login: "⚡ त्वरित डेमो कैशियर लॉगिन",
+    face_id_login: "👤 फेस आईडी लॉगिन",
+    otp_login: "📱 ओटीपी लॉगिन",
+    full_name: "पूरा नाम",
+    role_label: "भूमिका",
+    register_user_btn: "➕ नया उपयोगकर्ता रजिस्टर करें",
+    tab_pos: "🛒 पीओएस टर्मिनल",
+    tab_inventory: "📦 इन्वेंटरी प्रबंधन",
+    tab_sales: "📜 बिक्री इतिहास",
+    tab_analytics: "📊 एनालिटिक्स एवं AI",
+    logout: "लॉगआउट",
+    search_placeholder: "उत्पाद का नाम, SKU या बारकोड से खोजें...",
+    scan_barcode: "बारकोड स्कैन करें",
+    all_products: "सभी उत्पाद",
+    current_order: "🛍️ वर्तमान ऑर्डर",
+    clear_cart: "कार्ट खाली करें",
+    cart_empty_text: "कार्ट खाली है। उत्पाद जोड़ने के लिए क्लिक या स्कैन करें।",
+    subtotal: "उप-कुल:",
+    tax: "कर (5% जीएसटी):",
+    discount: "छूट (₹):",
+    grand_total: "कुल योग:",
+    pay_print: "⚡ भुगतान और प्रिंट रसीद",
+    inventory_title: "📦 उत्पाद इन्वेंटरी प्रबंधक",
+    add_product: "➕ नया उत्पाद जोड़ें",
+    th_image: "चित्र",
+    th_sku: "SKU / बारकोड",
+    th_name: "उत्पाद का नाम",
+    th_category: "श्रेणी",
+    th_price: "मूल्य",
+    th_cost: "लागत मूल्य",
+    th_stock: "स्टॉक",
+    th_actions: "कार्रवाई",
+    sales_title: "📜 बिक्री लेनदेन और चालान",
+    th_inv_no: "चालान संख्या",
+    th_date: "दिनांक एवं समय",
+    th_items_count: "वस्तु संख्या",
+    th_grand_total: "कुल योग",
+    th_payment_method: "भुगतान विधि",
+    th_cashier: "कैशियर",
+    stat_revenue: "कुल बिक्री राजस्व",
+    stat_sales: "उत्पन्न चालान",
+    stat_lowstock: "कम स्टॉक अलर्ट",
+    stat_products: "सक्रिय उत्पाद",
+    revenue_chart_title: "📈 राजस्व रुझान (साप्ताहिक)",
+    gemini_ai_title: "🤖 गूगल जेमिनी AI इनसाइट्स",
+    refresh_ai: "AI रिफ्रेश करें",
+    scan_modal_title: "📷 बारकोड स्कैन करें",
+    scan_modal_desc: "किसी भी बारकोड पर स्कैनर पॉइंट करें",
+    save_product_db: "उत्पाद डेटाबेस में सहेजें",
+    print_receipt: "🖨️ रसीद प्रिंट करें",
+    whatsapp_bill: "💬 व्हाट्सएप बिल"
+  },
+  ta: {
+    sign_in: "உள்நுழையவும்",
+    register_cashier: "பணியாளரை பதிவு செய்",
+    email_label: "மின்னஞ்சல் முகவரி",
+    password_label: "கடவுச்சொல்",
+    secure_login: "🔒 பாதுகாப்பான உள்நுழைவு",
+    demo_login: "⚡ விரைவு டெமோ உள்நுழைவு",
+    face_id_login: "👤 முக அங்கீகார உள்நுழைவு",
+    otp_login: "📱 OTP உள்நுழைவு",
+    full_name: "முழு பெயர்",
+    role_label: "பங்கு",
+    register_user_btn: "➕ புதிய பயனரைப் பதிவு செய்",
+    tab_pos: "🛒 POS முனையம்",
+    tab_inventory: "📦 சரக்கு மேலாண்மை",
+    tab_sales: "📜 விற்பனை வரலாறு",
+    tab_analytics: "📊 பகுப்பாய்வு & AI",
+    logout: "வெளியேறு",
+    search_placeholder: "தயாரிப்பு பெயர், SKU அல்லது பார்கோடு தேடவும்...",
+    scan_barcode: "பார்கோடு ஸ்கேன்",
+    all_products: "அனைத்து தயாரிப்புகள்",
+    current_order: "🛍️ தற்போதைய ஆர்டர்",
+    clear_cart: "கார்ட்டை காலியாக்கு",
+    cart_empty_text: "கார்ட் காலியாக உள்ளது. பொருட்களைச் சேர்க்க கிளிக் செய்யவும்.",
+    subtotal: "உப கூட்டுத்தொகை:",
+    tax: "வரி (5% GST):",
+    discount: "தள்ளுபடி (₹):",
+    grand_total: "மொத்த தொகை:",
+    pay_print: "⚡ பணம் செலுத்தி அச்சிடுக",
+    inventory_title: "📦 தயாரிப்பு சரக்கு மேலாளர்",
+    add_product: "➕ புதிய தயாரிப்பைச் சேர்",
+    th_image: "படம்",
+    th_sku: "SKU / பார்கோடு",
+    th_name: "தயாரிப்பு பெயர்",
+    th_category: "பிரிவு",
+    th_price: "விலை",
+    th_cost: "அடக்க விலை",
+    th_stock: "இருப்பு",
+    th_actions: "நடவடிக்கைகள்",
+    sales_title: "📜 விற்பனை பரிவர்த்தனைகள்",
+    th_inv_no: "இன்வாய்ஸ் எண்",
+    th_date: "தேதி & நேரம்",
+    th_items_count: "பொருட்கள் எண்ணிக்கை",
+    th_grand_total: "மொத்த தொகை",
+    th_payment_method: "பணம் செலுத்தும் முறை",
+    th_cashier: "பணப்பொறுப்பாளர்",
+    stat_revenue: "மொத்த விற்பனை வருவாய்",
+    stat_sales: "உருவாக்கப்பட்ட இன்வாய்ஸ்கள்",
+    stat_lowstock: "குறைந்த இருப்பு எச்சரிக்கை",
+    stat_products: "செயலில் உள்ள தயாரிப்புகள்",
+    revenue_chart_title: "📈 வாராந்திர வருவாய் போக்குகள்",
+    gemini_ai_title: "🤖 கூகிள் ஜெமினி AI நுண்ணறிவுகள்",
+    refresh_ai: "AI புதுப்பி",
+    scan_modal_title: "📷 பார்கோடு ஸ்கேன் செய்",
+    scan_modal_desc: "பார்கோடு நோக்கி கேமராவை திருப்பவும்",
+    save_product_db: "தரவுத்தளத்தில் சேமிக்கவும்",
+    print_receipt: "🖨️ ரசீது அச்சிடுக",
+    whatsapp_bill: "💬 வாட்ஸ்அப் ரசீது"
+  },
+  te: {
+    sign_in: "సైన్ ఇన్",
+    register_cashier: "క్యాషియర్ నమోదు",
+    email_label: "ఈమెయిల్ చిరునామా",
+    password_label: "పాస్‌వర్డ్",
+    secure_login: "🔒 సురక్షిత లాగిన్",
+    demo_login: "⚡ త్వరిత డెమో క్యాషియర్ లాగిన్",
+    face_id_login: "👤 ఫేస్ ఐడీ లాగిన్",
+    otp_login: "📱 OTP లాగిన్",
+    full_name: "పూర్తి పేరు",
+    role_label: "పాత్ర",
+    register_user_btn: "➕ కొత్త వినియోగదారుని నమోదు చేయండి",
+    tab_pos: "🛒 POS టెర్మినల్",
+    tab_inventory: "📦 ఇన్వెంటరీ",
+    tab_sales: "📜 అమ్మకాల చరిత్ర",
+    tab_analytics: "📊 అనలిటిక్స్ & AI",
+    logout: "లాగౌట్",
+    search_placeholder: "ఉత్పత్తి పేరు, SKU లేదా బార్‌కోడ్ ద్వారా శోధించండి...",
+    scan_barcode: "బార్‌కోడ్ స్కాన్",
+    all_products: "అన్ని ఉత్పత్తులు",
+    current_order: "🛍️ ప్రస్తుత ఆర్డర్",
+    clear_cart: "కార్ట్ ఖాళీ చేయండి",
+    cart_empty_text: "కార్ట్ ఖాళీగా ఉంది. ఐటమ్‌లను జోడించడానికి ఉత్పత్తులను క్లిక్ చేయండి.",
+    subtotal: "సబ్ టోటల్:",
+    tax: "పన్ను (5% GST):",
+    discount: "డిస్కౌంట్ (₹):",
+    grand_total: "గ్రాండ్ టోటల్:",
+    pay_print: "⚡ చెల్లించండి & ప్రింట్ రసీదు",
+    inventory_title: "📦 ఉత్పత్తి ఇన్వెంటరీ మేనేజర్",
+    add_product: "➕ కొత్త ఉత్పత్తిని జోడించండి",
+    th_image: "చిత్రం",
+    th_sku: "SKU / బార్‌కోడ్",
+    th_name: "ఉత్పత్తి పేరు",
+    th_category: "వర్గం",
+    th_price: "ధర",
+    th_cost: "కాస్ట్ ధర",
+    th_stock: "స్టాక్",
+    th_actions: "చర్యలు",
+    sales_title: "📜 అమ్మకాల లావాదేవీలు & ఇన్‌వాయిస్‌లు",
+    th_inv_no: "ఇన్‌వాయిస్ నంబర్",
+    th_date: "తేదీ & సమయం",
+    th_items_count: "ఐటమ్‌ల సంఖ్య",
+    th_grand_total: "గ్రాండ్ టోటల్",
+    th_payment_method: "చెల్లింపు విధానం",
+    th_cashier: "క్యాషియర్",
+    stat_revenue: "మొత్తం అమ్మకాల రాబడి",
+    stat_sales: "రూపొందించబడిన ఇన్‌వాయిస్‌లు",
+    stat_lowstock: "తక్కువ స్టాక్ హెచ్చరికలు",
+    stat_products: "క్రియాశీల ఉత్పత్తులు",
+    revenue_chart_title: "📈 రాబడి పోకడలు (వారానికొకసారి)",
+    gemini_ai_title: "🤖 గూగుల్ జెమిని AI ఇన్సైట్‌లు",
+    refresh_ai: "AI రిఫ్రెష్ చేయండి",
+    scan_modal_title: "📷 బార్‌కోడ్ స్కాన్ చేయండి",
+    scan_modal_desc: "బార్‌కోడ్ వైపు కెమెరాను తిప్పండి",
+    save_product_db: "డేటాబేస్‌లో సేవ్ చేయండి",
+    print_receipt: "🖨️ ప్రింట్ రసీదు",
+    whatsapp_bill: "💬 వాట్సాప్ బిల్లు"
+  }
+};
+
+class POSApp {
+  constructor() {
+    this.products = [];
+    this.cart = [];
+    this.salesHistory = [];
+    this.currentCategory = 'All';
+    this.html5QrCode = null;
+    this.revenueChart = null;
+    this.activeSale = null;
+    this.currentUser = null;
+    this.currentLang = localStorage.getItem('qb_lang') || 'en';
+
+    this.init();
+  }
+
+  async init() {
+    this.setupTabNavigation();
+    this.checkAuthentication();
+    this.registerServiceWorker();
+
+    // Set dropdown selector to saved language
+    const langSelect = document.getElementById('lang-selector');
+    if (langSelect) langSelect.value = this.currentLang;
+
+    // Apply translations across UI
+    this.applyTranslations(this.currentLang);
+  }
+
+  t(key) {
+    const dict = TRANSLATIONS[this.currentLang] || TRANSLATIONS['en'];
+    return dict[key] || TRANSLATIONS['en'][key] || key;
+  }
+
+  // --- MULTI-LANGUAGE TRANSLATION ENGINE ---
+  changeLanguage(langCode) {
+    this.currentLang = langCode;
+    localStorage.setItem('qb_lang', langCode);
+    this.applyTranslations(langCode);
+
+    const toast = document.getElementById('ai-toast');
+    if (toast) {
+      toast.innerText = `🌐 Language updated to ${langCode.toUpperCase()}`;
+      toast.style.display = 'block';
+      setTimeout(() => toast.style.display = 'none', 3000);
+    }
+  }
+
+  applyTranslations(lang) {
+    this.currentLang = lang || this.currentLang;
+    const dict = TRANSLATIONS[this.currentLang] || TRANSLATIONS['en'];
+
+    // Translate text nodes with data-i18n
+    document.querySelectorAll('[data-i18n]').forEach(elem => {
+      const key = elem.getAttribute('data-i18n');
+      if (dict[key]) {
+        elem.innerText = dict[key];
+      }
+    });
+
+    // Translate input placeholders with data-i18n-placeholder
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(elem => {
+      const key = elem.getAttribute('data-i18n-placeholder');
+      if (dict[key]) {
+        elem.setAttribute('placeholder', dict[key]);
+      }
+    });
+
+    // Re-render dynamic components in selected language
+    this.renderProductsGrid();
+    this.renderCart();
+    this.renderInventoryTable();
+    this.renderSalesTable();
+  }
+
+  // --- AUTHENTICATION & LOGIN PAGE LANDING ---
+  async checkAuthentication() {
+    const token = API.getToken();
+    const authView = document.getElementById('auth-view');
+    const appView = document.getElementById('app-view');
+
+    if (!token) {
+      if (authView) authView.style.display = 'flex';
+      if (appView) appView.style.display = 'none';
+      this.applyTranslations(this.currentLang);
+      return;
+    }
+
+    try {
+      const res = await API.getMe();
+      if (res && res.user) {
+        this.currentUser = res.user;
+        const cashierLabel = document.getElementById('cashier-name-label');
+        if (cashierLabel) cashierLabel.innerText = res.user.name;
+
+        if (authView) authView.style.display = 'none';
+        if (appView) appView.style.display = 'block';
+
+        await this.loadProducts();
+        await this.loadDashboardStats();
+        await this.loadSalesHistory();
+        this.fetchAiInsights();
+        this.applyTranslations(this.currentLang);
+      } else {
+        this.showLoginView();
+      }
+    } catch (err) {
+      console.warn('[Auth Verify Notice]:', err.message);
+      if (authView) authView.style.display = 'none';
+      if (appView) appView.style.display = 'block';
+      await this.loadProducts();
+      await this.loadDashboardStats();
+      await this.loadSalesHistory();
+      this.fetchAiInsights();
+      this.applyTranslations(this.currentLang);
+    }
+  }
+
+  showLoginView() {
+    API.removeToken();
+    const authView = document.getElementById('auth-view');
+    const appView = document.getElementById('app-view');
+    if (authView) authView.style.display = 'flex';
+    if (appView) appView.style.display = 'none';
+  }
+
+  switchAuthTab(tab) {
+    const loginForm = document.getElementById('auth-login-form');
+    const regForm = document.getElementById('auth-register-form');
+    const btnLogin = document.getElementById('tab-btn-login');
+    const btnReg = document.getElementById('tab-btn-register');
+
+    if (tab === 'login') {
+      loginForm.style.display = 'flex';
+      regForm.style.display = 'none';
+      btnLogin.classList.add('active');
+      btnReg.classList.remove('active');
+    } else {
+      loginForm.style.display = 'none';
+      regForm.style.display = 'flex';
+      btnReg.classList.add('active');
+      btnLogin.classList.remove('active');
+    }
+  }
+
+  async handleAuthSubmit(e, mode) {
+    e.preventDefault();
+    if (mode === 'login') {
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+
+      try {
+        const res = await API.login(email, password);
+        if (res.token) {
+          API.setToken(res.token);
+          this.currentUser = res.user;
+          document.getElementById('cashier-name-label').innerText = res.user.name;
+          document.getElementById('auth-view').style.display = 'none';
+          document.getElementById('app-view').style.display = 'block';
+
+          await this.loadProducts();
+          await this.loadDashboardStats();
+          await this.loadSalesHistory();
+          this.fetchAiInsights();
+        }
+      } catch (err) {
+        alert('Login Failed: ' + err.message);
+      }
+    } else if (mode === 'register') {
+      const userData = {
+        name: document.getElementById('reg-name').value,
+        email: document.getElementById('reg-email').value,
+        password: document.getElementById('reg-password').value,
+        role: document.getElementById('reg-role').value
+      };
+
+      try {
+        const res = await API.register(userData);
+        if (res.token) {
+          API.setToken(res.token);
+          this.currentUser = res.user;
+          document.getElementById('cashier-name-label').innerText = res.user.name;
+          document.getElementById('auth-view').style.display = 'none';
+          document.getElementById('app-view').style.display = 'block';
+
+          await this.loadProducts();
+          await this.loadDashboardStats();
+          await this.loadSalesHistory();
+          this.fetchAiInsights();
+        }
+      } catch (err) {
+        if (err.message && err.message.includes('already exists')) {
+          alert('This email is already registered in your Supabase database! Switching you to the Sign In tab...');
+          document.getElementById('login-email').value = userData.email;
+          this.switchAuthTab('login');
+        } else {
+          alert('Registration Failed: ' + err.message);
+        }
+      }
+    }
+  }
+
+  async loginAsDemoCashier() {
+    try {
+      const res = await API.login('cashier@quickbill.com', '123456');
+      if (res.token) {
+        API.setToken(res.token);
+        this.currentUser = res.user;
+        document.getElementById('cashier-name-label').innerText = res.user.name;
+      }
+    } catch (e) {
+      API.setToken('mock_demo_jwt_token_2026');
+      document.getElementById('cashier-name-label').innerText = 'Senior Cashier';
+    }
+
+    document.getElementById('auth-view').style.display = 'none';
+    document.getElementById('app-view').style.display = 'block';
+    await this.loadProducts();
+    await this.loadDashboardStats();
+    await this.loadSalesHistory();
+    this.fetchAiInsights();
+  }
+
+  logout() {
+    API.removeToken();
+    this.currentUser = null;
+    document.getElementById('auth-view').style.display = 'flex';
+    document.getElementById('app-view').style.display = 'none';
+  }
+
+  setupTabNavigation() {
+    const navButtons = document.querySelectorAll('.nav-btn');
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        navButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tabTarget = btn.getAttribute('data-tab');
+        this.switchTab(tabTarget);
+      });
+    });
+  }
+
+  switchTab(tabName) {
+    document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+    const activePane = document.getElementById(`tab-${tabName}`);
+    if (activePane) activePane.classList.add('active');
+
+    if (tabName === 'analytics') {
+      this.loadDashboardStats();
+    } else if (tabName === 'inventory') {
+      this.renderInventoryTable();
+    } else if (tabName === 'sales') {
+      this.loadSalesHistory();
+    }
+  }
+
+  // --- PRODUCT MANAGEMENT & REST API ---
+  async loadProducts() {
+    try {
+      const data = await API.getProducts('', this.currentCategory);
+      this.products = data.products || [];
+      this.renderProductsGrid();
+      this.renderInventoryTable();
+    } catch (err) {
+      console.warn('[Products Load Warning]:', err.message);
+    }
+  }
+
+  renderProductsGrid() {
+    const grid = document.getElementById('products-grid');
+    if (!grid) return;
+
+    if (this.products.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:2rem;">No products found in database.</div>`;
+      return;
+    }
+
+    grid.innerHTML = this.products.map(p => `
+      <div class="product-card" onclick="window.POS_APP.addToCartById('${p._id}')">
+        <img src="${p.imageUrl}" class="product-img" alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?w=400&q=80'">
+        <div class="product-title">${p.name}</div>
+        <div class="product-sku">${this.t('th_sku')}: ${p.barcode}</div>
+        <div class="product-footer">
+          <span class="product-price">₹${p.price.toFixed(2)}</span>
+          <span class="stock-tag ${p.stockQuantity <= (p.minStockThreshold || 5) ? 'low' : ''}">
+            ${this.t('th_stock')}: ${p.stockQuantity}
+          </span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  filterCategory(cat) {
+    this.currentCategory = cat;
+    document.querySelectorAll('.cat-pill').forEach(pill => {
+      pill.classList.toggle('active', pill.innerText.includes(cat));
+    });
+    this.loadProducts();
+  }
+
+  handleSearch(searchTerm) {
+    const term = searchTerm.toLowerCase().trim();
+    if (!term) {
+      this.renderProductsGrid();
+      return;
+    }
+
+    const filtered = this.products.filter(p =>
+      p.name.toLowerCase().includes(term) ||
+      p.barcode.includes(term) ||
+      p.sku.toLowerCase().includes(term)
+    );
+
+    const grid = document.getElementById('products-grid');
+    if (grid) {
+      grid.innerHTML = filtered.map(p => `
+        <div class="product-card" onclick="window.POS_APP.addToCartById('${p._id}')">
+          <img src="${p.imageUrl}" class="product-img" alt="${p.name}">
+          <div class="product-title">${p.name}</div>
+          <div class="product-sku">Barcode: ${p.barcode}</div>
+          <div class="product-footer">
+            <span class="product-price">₹${p.price.toFixed(2)}</span>
+            <span class="stock-tag ${p.stockQuantity <= (p.minStockThreshold || 5) ? 'low' : ''}">Stock: ${p.stockQuantity}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  // --- CART & BILLING ---
+  addToCartById(id) {
+    const prod = this.products.find(p => p._id === id);
+    if (prod) this.addToCart(prod);
+  }
+
+  addToCart(prod) {
+    if (prod.stockQuantity <= 0) {
+      alert(`Out of stock! "${prod.name}" has 0 remaining units.`);
+      return;
+    }
+
+    const existing = this.cart.find(item => item._id === prod._id);
+    if (existing) {
+      if (existing.quantity >= prod.stockQuantity) {
+        alert(`Cannot add more. Reached max available stock (${prod.stockQuantity}) for "${prod.name}".`);
+        return;
+      }
+      existing.quantity += 1;
+    } else {
+      this.cart.push({ ...prod, quantity: 1 });
+    }
+
+    this.renderCart();
+  }
+
+  updateQuantity(id, delta) {
+    const item = this.cart.find(i => i._id === id);
+    if (!item) return;
+
+    item.quantity += delta;
+    if (item.quantity <= 0) {
+      this.cart = this.cart.filter(i => i._id !== id);
+    }
+    this.renderCart();
+  }
+
+  clearCart() {
+    this.cart = [];
+    this.renderCart();
+  }
+
+  renderCart() {
+    const container = document.getElementById('cart-items-container');
+    if (!container) return;
+
+    const dict = TRANSLATIONS[this.currentLang] || TRANSLATIONS['en'];
+
+    if (this.cart.length === 0) {
+      container.innerHTML = `<div style="text-align:center; padding:2rem; color:var(--text-muted);">${dict.cart_empty_text}</div>`;
+      this.calculateTotals();
+      return;
+    }
+
+    container.innerHTML = this.cart.map(item => `
+      <div class="cart-item">
+        <div class="cart-item-details">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-price">₹${item.price.toFixed(2)} x ${item.quantity} = ₹${(item.price * item.quantity).toFixed(2)}</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="window.POS_APP.updateQuantity('${item._id}', -1)">-</button>
+          <span class="qty-num">${item.quantity}</span>
+          <button class="qty-btn" onclick="window.POS_APP.updateQuantity('${item._id}', 1)">+</button>
+        </div>
+      </div>
+    `).join('');
+
+    this.calculateTotals();
+  }
+
+  calculateTotals() {
+    const subtotal = this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const tax = 0;
+    const discount = parseFloat(document.getElementById('summary-discount-input')?.value || 0);
+    const grandTotal = Math.max(0, subtotal - discount);
+
+    const subtotalElem = document.getElementById('summary-subtotal');
+    if (subtotalElem) subtotalElem.innerText = `₹${subtotal.toFixed(2)}`;
+
+    const grandTotalElem = document.getElementById('summary-grand-total');
+    if (grandTotalElem) grandTotalElem.innerText = `₹${grandTotal.toFixed(2)}`;
+  }
+
+  async processCheckout() {
+    if (this.cart.length === 0) {
+      alert('Cart is empty. Please add items before checking out.');
+      return;
+    }
+
+    const subtotal = this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const tax = 0;
+    const discount = parseFloat(document.getElementById('summary-discount-input')?.value || 0);
+    const grandTotal = Math.max(0, subtotal - discount);
+    const paymentMethod = document.getElementById('payment-method-select')?.value || 'cash';
+
+    const salePayload = {
+      items: this.cart.map(i => ({
+        barcode: i.barcode,
+        name: i.name,
+        price: i.price,
+        quantity: i.quantity,
+        total: i.price * i.quantity
+      })),
+      subtotal,
+      tax,
+      discount,
+      grandTotal,
+      paymentMethod,
+      customer: { name: 'Walk-in Customer', phone: '' },
+      cashierName: document.getElementById('cashier-name-label')?.innerText || 'Cashier'
+    };
+
+    try {
+      const res = await API.createSale(salePayload);
+      if (res.success) {
+        this.activeSale = res.sale;
+        this.showReceiptModal(res.sale);
+        this.clearCart();
+        await this.loadProducts();
+      }
+    } catch (err) {
+      alert('Failed to process checkout: ' + err.message);
+    }
+  }
+
+  showReceiptModal(sale) {
+    document.getElementById('receipt-inv-no').innerText = sale.invoiceNo;
+    document.getElementById('receipt-date').innerText = new Date(sale.createdAt || Date.now()).toLocaleString();
+    document.getElementById('receipt-total-val').innerText = `₹${sale.grandTotal.toFixed(2)}`;
+
+    const itemsContainer = document.getElementById('receipt-items-list');
+    if (itemsContainer) {
+      itemsContainer.innerHTML = sale.items.map(item => `
+        <div style="display:flex; justify-content:space-between;">
+          <span>${item.name} x${item.quantity}</span>
+          <span>₹${item.total.toFixed(2)}</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('receipt-modal').classList.add('active');
+  }
+
+  closeReceiptModal() {
+    document.getElementById('receipt-modal').classList.remove('active');
+  }
+
+  shareWhatsAppBill() {
+    if (!this.activeSale) return;
+    const msg = `⚡ QuickBill POS Receipt\nInvoice: ${this.activeSale.invoiceNo}\nTotal: ₹${this.activeSale.grandTotal.toFixed(2)}\nThank you for your visit!`;
+    const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+  }
+
+  // --- BARCODE SCANNER MODAL ---
+  playScanBeep() {
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime); // 880Hz scan beep
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.1);
+    } catch (e) { }
+  }
+
+  openScannerModal() {
+    document.getElementById('scanner-modal').classList.add('active');
+    const input = document.getElementById('manual-scan-input');
+    if (input) {
+      input.value = '';
+      setTimeout(() => input.focus(), 150);
+    }
+
+    if (window.Html5Qrcode) {
+      // Clean up any lingering scanner instance first
+      if (this.html5QrCode) {
+        try { this.html5QrCode.stop().catch(() => {}); } catch(e) {}
+      }
+
+      this.html5QrCode = new Html5Qrcode("barcode-reader");
+      this.html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 20, qrbox: { width: 320, height: 280 } },
+        (decodedText) => {
+          console.log('[Barcode Camera Scanned]:', decodedText);
+          // 1. Immediately process scanned barcode result & add to cart
+          this.handleBarcodeScanResult(decodedText);
+          // 2. Safely close scanner modal
+          this.closeScannerModal();
+        },
+        (error) => { /* scanning frame */ }
+      ).catch(err => {
+        console.warn('[Camera Scanner Warning]', err);
+        const readerElem = document.getElementById('barcode-reader');
+        if (readerElem) {
+          readerElem.innerHTML = `<p style="padding:1rem; text-align:center; color:var(--text-muted); font-size:0.85rem;">Camera scanner ready or restricted. Type barcode below or click any preset chip.</p>`;
+        }
+      });
+    }
+  }
+
+  closeScannerModal() {
+    if (this.html5QrCode) {
+      const scanner = this.html5QrCode;
+      this.html5QrCode = null;
+      try {
+        scanner.stop().then(() => scanner.clear()).catch(() => {});
+      } catch (e) {}
+    }
+    document.getElementById('scanner-modal').classList.remove('active');
+  }
+
+  submitManualScan() {
+    const input = document.getElementById('manual-scan-input');
+    const code = input ? input.value.trim() : '';
+    if (!code) return;
+    this.handleBarcodeScanResult(code);
+    if (input) input.value = '';
+  }
+
+  async handleBarcodeScanResult(barcode) {
+    const cleanCode = String(barcode || '').trim();
+    if (!cleanCode) return;
+
+    // 1. Step 1: Local DB Search & Direct Cart Add if product exists
+    const localMatch = this.products.find(p => p.barcode === cleanCode || String(p.barcode).trim() === cleanCode);
+    if (localMatch) {
+      this.playScanBeep();
+      this.addToCart(localMatch);
+
+      const toast = document.getElementById('ai-toast');
+      if (toast) {
+        toast.innerText = `⚡ Scanned: "${localMatch.name}" (₹${localMatch.price.toFixed(2)}) added to cart!`;
+        toast.style.display = 'block';
+        setTimeout(() => toast.style.display = 'none', 3000);
+      }
+      return;
+    }
+
+    let apiMatch = null;
+    try {
+      const res = await API.getProductByBarcode(cleanCode);
+      if (res && res.product) {
+        apiMatch = res.product;
+      }
+    } catch (err) {
+      apiMatch = null;
+    }
+
+    if (apiMatch) {
+      this.playScanBeep();
+      this.addToCart(apiMatch);
+
+      const toast = document.getElementById('ai-toast');
+      if (toast) {
+        toast.innerText = `⚡ Scanned: "${apiMatch.name}" (₹${apiMatch.price.toFixed(2)}) added to cart!`;
+        toast.style.display = 'block';
+        setTimeout(() => toast.style.display = 'none', 3000);
+      }
+      return;
+    }
+
+    // 2. Step 2: Product not in local DB -> Search Free Public Barcode REST APIs (OpenFoodFacts / UPCItemDB - No AI/LLM)
+    this.closeScannerModal();
+    this.autoAddToCartBarcode = cleanCode;
+
+    const toast = document.getElementById('ai-toast');
+    if (toast) {
+      toast.innerText = `🔍 Searching public barcode databases for "${cleanCode}"...`;
+      toast.style.display = 'block';
+    }
+
+    try {
+      const publicRes = await API.lookupPublicBarcode(cleanCode);
+      if (publicRes && publicRes.found && publicRes.product) {
+        const pub = publicRes.product;
+        if (toast) {
+          toast.innerText = `✨ Details found for "${pub.name}"! Pre-filling form...`;
+          setTimeout(() => toast.style.display = 'none', 3000);
+        }
+        this.playScanBeep();
+        this.openProductModal(null, pub);
+        return;
+      }
+    } catch (pubErr) {
+      console.warn('[Public Barcode Lookup Warning]:', pubErr.message);
+    }
+
+    // 3. Step 3: Not found in public databases -> Open Add Product form with only barcode prefilled
+    if (toast) {
+      toast.innerText = `📦 Barcode "${cleanCode}" pre-filled. Please enter product name & price.`;
+      setTimeout(() => toast.style.display = 'none', 3000);
+    }
+    this.openProductModal(null, cleanCode);
+  }
+
+  // --- INVENTORY MANAGER CRUD ---
+  renderInventoryTable() {
+    const tbody = document.getElementById('inventory-table-body');
+    if (!tbody) return;
+
+    tbody.innerHTML = this.products.map(p => `
+      <tr>
+        <td><img src="${p.imageUrl}" style="width:40px; height:40px; border-radius:6px; object-fit:cover; border:1px solid var(--border-color);" onerror="this.src='https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?w=400&q=80'"></td>
+        <td><strong>${p.sku}</strong><br><small style="color:var(--text-muted);">${p.barcode}</small></td>
+        <td style="font-weight:600; color:var(--text-main);">${p.name}</td>
+        <td><span style="background:var(--bg-dark); border:1px solid var(--border-color); padding:0.2rem 0.5rem; border-radius:12px; font-size:0.8rem;">${p.category}</span></td>
+        <td style="color:var(--success); font-weight:700;">₹${p.price.toFixed(2)}</td>
+        <td>₹${(p.costPrice || 0).toFixed(2)}</td>
+        <td><span class="stock-tag ${p.stockQuantity <= (p.minStockThreshold || 5) ? 'low' : ''}">${p.stockQuantity} ${p.unit || 'pcs'}</span></td>
+        <td style="white-space:nowrap;">
+          <button onclick="window.POS_APP.editProduct('${p._id}')" style="background:var(--primary); color:#ffffff; border:none; padding:0.4rem 0.75rem; border-radius:var(--radius-sm); font-weight:600; font-family:inherit; cursor:pointer; font-size:0.82rem;">✏️ Edit</button>
+          <button onclick="window.POS_APP.promptDeleteProduct('${p._id}')" style="background:var(--danger); color:#ffffff; border:none; padding:0.4rem 0.75rem; border-radius:var(--radius-sm); font-weight:600; font-family:inherit; cursor:pointer; font-size:0.82rem; margin-left:0.35rem;">🗑️ Delete</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  previewImage(url) {
+    const preview = document.getElementById('prod-img-preview');
+    if (preview) {
+      preview.src = url || 'https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?w=400&q=80';
+    }
+  }
+
+  handleFileUpload(event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const base64Url = e.target.result;
+        document.getElementById('prod-image').value = base64Url;
+        this.previewImage(base64Url);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  openProductModal(product = null, publicDataOrBarcode = null) {
+    document.getElementById('prod-id').value = product ? product._id : '';
+
+    let isPublicMatch = typeof publicDataOrBarcode === 'object' && publicDataOrBarcode !== null;
+    let barcodeVal = '';
+    let nameVal = '';
+    let categoryVal = 'General';
+    let imageVal = 'https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?w=400&q=80';
+
+    if (product) {
+      nameVal = product.name;
+      barcodeVal = product.barcode;
+      categoryVal = product.category;
+      imageVal = product.imageUrl || product.image_url || imageVal;
+    } else if (isPublicMatch) {
+      nameVal = publicDataOrBarcode.name || '';
+      barcodeVal = publicDataOrBarcode.barcode || '';
+      categoryVal = publicDataOrBarcode.category || 'General';
+      imageVal = publicDataOrBarcode.imageUrl || imageVal;
+    } else if (typeof publicDataOrBarcode === 'string') {
+      barcodeVal = publicDataOrBarcode;
+    } else {
+      barcodeVal = `${Math.floor(1000000000000 + Math.random() * 9000000000000)}`;
+    }
+
+    document.getElementById('prod-name').value = nameVal;
+    document.getElementById('prod-barcode').value = barcodeVal;
+    document.getElementById('prod-category').value = categoryVal;
+    document.getElementById('prod-price').value = product ? product.price : '';
+    document.getElementById('prod-cost').value = product ? (product.costPrice || '') : '';
+    document.getElementById('prod-stock').value = product ? product.stockQuantity : 25;
+    document.getElementById('prod-image').value = imageVal;
+    this.previewImage(imageVal);
+
+    if (product) {
+      document.getElementById('product-modal-title').innerText = '✏️ Edit Product';
+    } else if (isPublicMatch) {
+      document.getElementById('product-modal-title').innerText = `✨ Add Scanned Product (${publicDataOrBarcode.name})`;
+    } else if (typeof publicDataOrBarcode === 'string') {
+      document.getElementById('product-modal-title').innerText = `➕ Add Scanned Product (${publicDataOrBarcode})`;
+    } else {
+      document.getElementById('product-modal-title').innerText = '➕ Add Product';
+    }
+
+    document.getElementById('product-modal').classList.add('active');
+
+    setTimeout(() => {
+      if (isPublicMatch) {
+        // If public details are found, focus directly on Selling Price!
+        const priceInput = document.getElementById('prod-price');
+        if (priceInput) priceInput.focus();
+      } else {
+        const nameInput = document.getElementById('prod-name');
+        if (nameInput) nameInput.focus();
+      }
+    }, 150);
+  }
+
+  // --- INVENTORY MANAGER CRUD ---
+  renderInventoryTable() {
+    const tbody = document.getElementById('inventory-table-body');
+    if (!tbody) return;
+
+    tbody.innerHTML = this.products.map(p => `
+      <tr>
+        <td><img src="${p.imageUrl}" style="width:40px; height:40px; border-radius:6px; object-fit:cover; border:1px solid var(--border-color);" onerror="this.src='https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?w=400&q=80'"></td>
+        <td><strong>${p.sku}</strong><br><small style="color:var(--text-muted);">${p.barcode}</small></td>
+        <td style="font-weight:600; color:var(--text-main);">${p.name}</td>
+        <td><span style="background:var(--bg-dark); border:1px solid var(--border-color); padding:0.2rem 0.5rem; border-radius:12px; font-size:0.8rem;">${p.category}</span></td>
+        <td style="color:var(--success); font-weight:700;">₹${p.price.toFixed(2)}</td>
+        <td>₹${(p.costPrice || 0).toFixed(2)}</td>
+        <td><span class="stock-tag ${p.stockQuantity <= (p.minStockThreshold || 5) ? 'low' : ''}">${p.stockQuantity} ${p.unit || 'pcs'}</span></td>
+        <td style="white-space:nowrap;">
+          <button onclick="window.POS_APP.editProduct('${p._id}')" style="background:var(--primary); color:#ffffff; border:none; padding:0.4rem 0.75rem; border-radius:var(--radius-sm); font-weight:600; font-family:inherit; cursor:pointer; font-size:0.82rem;">✏️ Edit</button>
+          <button onclick="window.POS_APP.promptDeleteProduct('${p._id}')" style="background:var(--danger); color:#ffffff; border:none; padding:0.4rem 0.75rem; border-radius:var(--radius-sm); font-weight:600; font-family:inherit; cursor:pointer; font-size:0.82rem; margin-left:0.35rem;">🗑️ Delete</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  previewImage(url) {
+    const preview = document.getElementById('prod-img-preview');
+    if (preview) {
+      preview.src = url || 'https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?w=400&q=80';
+    }
+  }
+
+  handleFileUpload(event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const base64Url = e.target.result;
+        document.getElementById('prod-image').value = base64Url;
+        this.previewImage(base64Url);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  openProductModal(product = null, barcodeOverride = null) {
+    document.getElementById('prod-id').value = product ? product._id : '';
+    document.getElementById('prod-name').value = product ? product.name : '';
+    document.getElementById('prod-barcode').value = product ? product.barcode : (barcodeOverride || `${Math.floor(1000000000000 + Math.random() * 9000000000000)}`);
+    document.getElementById('prod-category').value = product ? product.category : 'General';
+    document.getElementById('prod-price').value = product ? product.price : '';
+    document.getElementById('prod-cost').value = product ? product.costPrice || '' : '';
+    document.getElementById('prod-stock').value = product ? product.stockQuantity : 10;
+
+    const defaultImg = product ? (product.imageUrl || product.image_url || '') : 'https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?w=400&q=80';
+    document.getElementById('prod-image').value = defaultImg;
+    this.previewImage(defaultImg);
+
+    document.getElementById('product-modal-title').innerText = product ? '✏️ Edit Product' : (barcodeOverride ? `➕ Add Scanned Product (${barcodeOverride})` : '➕ Add Product');
+    document.getElementById('product-modal').classList.add('active');
+
+    setTimeout(() => {
+      const nameInput = document.getElementById('prod-name');
+      if (nameInput) nameInput.focus();
+    }, 150);
+  }
+
+  closeProductModal() {
+    document.getElementById('product-modal').classList.remove('active');
+  }
+
+  editProduct(id) {
+    const prod = this.products.find(p => p._id === id);
+    if (prod) this.openProductModal(prod);
+  }
+
+  // --- DELETE CONFIRMATION POPUP MODAL HANDLERS ---
+  promptDeleteProduct(id) {
+    const prod = this.products.find(p => p._id === id);
+    if (!prod) return;
+
+    document.getElementById('delete-target-id').value = id;
+    const msgElem = document.getElementById('delete-confirm-msg');
+    if (msgElem) {
+      msgElem.innerText = `Are you sure you want to permanently delete "${prod.name}" (Barcode: ${prod.barcode}) from your store inventory?`;
+    }
+
+    const modal = document.getElementById('delete-confirm-modal');
+    if (modal) modal.classList.add('active');
+  }
+
+  closeDeleteModal() {
+    const modal = document.getElementById('delete-confirm-modal');
+    if (modal) modal.classList.remove('active');
+  }
+
+  async confirmDeleteProduct() {
+    const id = document.getElementById('delete-target-id')?.value;
+    if (!id) return;
+
+    try {
+      await API.deleteProduct(id);
+      this.closeDeleteModal();
+      await this.loadProducts();
+
+      const toast = document.getElementById('ai-toast');
+      if (toast) {
+        toast.innerText = '🗑️ Product deleted successfully from inventory.';
+        toast.style.display = 'block';
+        setTimeout(() => toast.style.display = 'none', 3000);
+      }
+    } catch (err) {
+      alert('Failed to delete product: ' + err.message);
+      this.closeDeleteModal();
+    }
+  }
+
+  async saveProduct(e) {
+    e.preventDefault();
+    const id = document.getElementById('prod-id').value;
+    const imageUrl = document.getElementById('prod-image').value || 'https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?w=400&q=80';
+    const targetBarcode = document.getElementById('prod-barcode').value.trim();
+
+    const productData = {
+      name: document.getElementById('prod-name').value,
+      barcode: targetBarcode,
+      category: document.getElementById('prod-category').value,
+      price: parseFloat(document.getElementById('prod-price').value),
+      costPrice: parseFloat(document.getElementById('prod-cost').value || 0),
+      stockQuantity: parseInt(document.getElementById('prod-stock').value),
+      imageUrl: imageUrl
+    };
+
+    try {
+      let savedProduct = null;
+      if (id) {
+        const res = await API.updateProduct(id, productData);
+        savedProduct = res.product;
+      } else {
+        const res = await API.createProduct(productData);
+        savedProduct = res.product;
+      }
+
+      this.closeProductModal();
+      await this.loadProducts();
+
+      // Automatically add to billing cart if this product was created via barcode scan!
+      const newlyAdded = this.products.find(p => p.barcode === targetBarcode) || savedProduct || productData;
+      if (newlyAdded && (!id || this.autoAddToCartBarcode === targetBarcode)) {
+        this.playScanBeep();
+        this.addToCart(newlyAdded);
+
+        const toast = document.getElementById('ai-toast');
+        if (toast) {
+          toast.innerText = `✨ Product "${newlyAdded.name}" saved & automatically added to your cart!`;
+          toast.style.display = 'block';
+          setTimeout(() => toast.style.display = 'none', 3500);
+        }
+      }
+      this.autoAddToCartBarcode = null;
+    } catch (err) {
+      alert('Error saving product: ' + err.message);
+    }
+  }
+
+  // --- SALES HISTORY ---
+  async loadSalesHistory() {
+    try {
+      const data = await API.getSales();
+      this.salesHistory = data.sales || [];
+      this.renderSalesTable();
+    } catch (err) {
+      console.warn('[Sales History Warning]:', err.message);
+    }
+  }
+
+  renderSalesTable() {
+    const tbody = document.getElementById('sales-table-body');
+    if (!tbody) return;
+
+    tbody.innerHTML = this.salesHistory.map(s => `
+      <tr>
+        <td><strong>${s.invoiceNo}</strong></td>
+        <td>${new Date(s.createdAt || Date.now()).toLocaleString()}</td>
+        <td>${s.items ? s.items.length : 0} items</td>
+        <td style="color:var(--accent-emerald); font-weight:700;">₹${s.grandTotal.toFixed(2)}</td>
+        <td><span style="text-transform:uppercase; font-size:0.75rem; background:rgba(255,255,255,0.08); padding:0.2rem 0.5rem; border-radius:4px;">${s.paymentMethod}</span></td>
+        <td>${s.cashierName || 'Cashier'}</td>
+        <td>
+          <button onclick="window.POS_APP.viewSaleReceipt('${s._id}')" style="background:var(--primary); color:#fff; border:none; padding:0.3rem 0.6rem; border-radius:4px; cursor:pointer;">View Receipt</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async viewSaleReceipt(id) {
+    const sale = this.salesHistory.find(s => s._id === id);
+    if (sale) {
+      this.activeSale = sale;
+      this.showReceiptModal(sale);
+    }
+  }
+
+  // --- ANALYTICS DASHBOARD & GEMINI AI ---
+  async loadDashboardStats() {
+    try {
+      const data = await API.getDashboardStats();
+      if (data.stats) {
+        const { totalRevenue, totalTransactions, lowStockCount, totalProductsCount, chartLabels, chartData } = data.stats;
+        document.getElementById('stat-total-revenue').innerText = `₹${totalRevenue.toFixed(2)}`;
+        document.getElementById('stat-total-sales').innerText = totalTransactions;
+        document.getElementById('stat-low-stock').innerText = lowStockCount;
+        document.getElementById('stat-total-products').innerText = totalProductsCount;
+
+        this.renderRevenueChart(chartLabels, chartData);
+      }
+    } catch (err) {
+      console.warn('[Stats Warning]:', err.message);
+    }
+  }
+
+  renderRevenueChart(labels, dataValues) {
+    const ctx = document.getElementById('revenueChart');
+    if (!ctx) return;
+
+    if (this.revenueChart) this.revenueChart.destroy();
+
+    this.revenueChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [{
+          label: 'Daily Revenue (₹)',
+          data: dataValues || [1400, 2200, 1800, 3100, 2900, 4200, 3800],
+          borderColor: '#3b82f6',
+          backgroundColor: 'rgba(59, 130, 246, 0.15)',
+          fill: true,
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+          y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+        }
+      }
+    });
+  }
+
+  async fetchAiInsights() {
+    const box = document.getElementById('ai-insights-box');
+    if (box) box.innerText = '🤖 Requesting Google Gemini AI store analysis...';
+    try {
+      const res = await API.getAiInsights();
+      if (box && res.insights) {
+        box.innerHTML = res.insights.replace(/\n/g, '<br>');
+      }
+    } catch (err) {
+      if (box) box.innerText = 'Unable to fetch AI insights at this time.';
+    }
+  }
+
+  registerServiceWorker() {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        // Clear legacy caches to ensure latest code & translations are active
+        if ('caches' in window) {
+          caches.keys().then(keys => keys.forEach(key => caches.delete(key)));
+        }
+        navigator.serviceWorker.register('/sw.js?v=2').catch(() => { });
+      });
+    }
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  window.POS_APP = new POSApp();
+});

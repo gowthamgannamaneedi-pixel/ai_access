@@ -1,12 +1,10 @@
 // Centralized Fetch API Client for QuickBill POS Backend
-const API_BASE_URL = window.location.origin.includes('localhost')
-  ? 'http://localhost:5000/api'
-  : '/api';
+const API_BASE_URL = '/api';
 
 const API = {
   getToken: () => localStorage.getItem('qb_jwt_token'),
 
-  setToken: (token) => localStorage.getItem('qb_jwt_token', token) ? localStorage.setItem('qb_jwt_token', token) : localStorage.setItem('qb_jwt_token', token),
+  setToken: (token) => localStorage.setItem('qb_jwt_token', token),
 
   removeToken: () => localStorage.removeItem('qb_jwt_token'),
 
@@ -26,9 +24,19 @@ const API = {
 
     try {
       const res = await fetch(`${API_BASE_URL}${endpoint}`, config);
-      const json = await res.json();
+      const contentType = res.headers.get('content-type') || '';
+      
+      let json;
+      if (contentType.includes('application/json')) {
+        json = await res.json();
+      } else {
+        const text = await res.text();
+        console.error(`[API Non-JSON Response ${res.status}]:`, text);
+        throw new Error(res.ok ? 'Unexpected response format' : `Server returned status ${res.status}. Check Vercel function logs.`);
+      }
+
       if (!res.ok) {
-        throw new Error(json.message || 'API Server Error');
+        throw new Error(json.message || `API Error (${res.status})`);
       }
       return json;
     } catch (err) {
@@ -50,15 +58,15 @@ const API = {
   createProduct: (productData) => API.request('/products', 'POST', productData),
   updateProduct: (id, productData) => API.request(`/products/${id}`, 'PUT', productData),
   deleteProduct: (id) => API.request(`/products/${id}`, 'DELETE'),
-  getLowStock: () => API.request('/products/low-stock'),
 
   // Sales endpoints
   createSale: (saleData) => API.request('/sales', 'POST', saleData),
   getSales: () => API.request('/sales'),
-  getSaleById: (id) => API.request(`/sales/${id}`),
   getDashboardStats: () => API.request('/sales/dashboard-stats'),
 
   // AI & Voice endpoints
-  getAiInsights: () => API.request('/ai/insights', 'POST'),
-  sendVoiceCommand: (transcript) => API.request('/ai/voice', 'POST', { transcript })
+  sendVoiceCommand: (transcript) => API.request('/ai/voice', 'POST', { transcript }),
+  getAiInsights: () => API.request('/ai/insights', 'POST')
 };
+
+window.API = API;
