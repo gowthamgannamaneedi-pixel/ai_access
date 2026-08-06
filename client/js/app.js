@@ -499,66 +499,134 @@ class POSApp {
     e.preventDefault();
     const submitBtn = e.target.querySelector('button[type="submit"]');
     const origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
-
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = `<div style="display:flex; align-items:center; justify-content:center; gap:0.5rem;"><div class="btn-spinner"></div> <span>Authenticating Credentials...</span></div>`;
-    }
-
-    const resetBtn = () => {
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = origBtnHtml;
-      }
-    };
+    const authCard = document.getElementById('main-auth-card') || document.querySelector('.auth-card');
+    const emailInput = document.getElementById('login-email');
+    const passwordInput = document.getElementById('login-password');
 
     if (mode === 'login') {
-      const email = document.getElementById('login-email').value;
-      const password = document.getElementById('login-password').value;
+      const email = emailInput?.value?.trim();
+      const password = passwordInput?.value?.trim();
 
+      if (!email || !password) {
+        if (authCard) {
+          authCard.classList.add('shake-3d-error');
+          setTimeout(() => authCard.classList.remove('shake-3d-error'), 600);
+        }
+        alert('Please enter both Email Address and Password.');
+        return;
+      }
+
+      // Step 1: Transform button into glowing 3D state
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('btn-3d-glowing');
+        submitBtn.innerHTML = `<div style="display:flex; align-items:center; justify-content:center; gap:0.5rem;"><div class="btn-spinner"></div> <span>Authenticating...</span></div>`;
+      }
+
+      // Step 2: Validate Credentials against Backend Server FIRST
       try {
         const res = await API.login(email, password);
-        if (res.token) {
+
+        if (res && res.token) {
+          // AUTH SUCCESS! Trigger 3D Vision Pro / Tesla Lift & Orbit Sequence
           API.setToken(res.token);
           sessionStorage.setItem('qb_active_session', 'true');
           this.currentUser = res.user;
 
           const cashierLabel = document.getElementById('cashier-name-label');
-          if (cashierLabel) cashierLabel.innerText = res.user.name;
+          if (cashierLabel) cashierLabel.innerText = res.user.name || 'Cashier';
 
-          // Trigger Success Animation Overlay
-          const overlay = document.getElementById('auth-success-overlay');
-          const titleElem = document.getElementById('success-cashier-title');
-          const pBar = document.getElementById('success-progress-bar');
+          // Disable inputs during 3D loading sequence
+          if (emailInput) emailInput.disabled = true;
+          if (passwordInput) passwordInput.disabled = true;
 
-          if (titleElem) titleElem.innerText = `Access Granted! Welcome ${res.user.name || 'Cashier'}`;
-          if (overlay) overlay.style.display = 'flex';
-          
+          // Lift card in 3D perspective
+          if (authCard) authCard.classList.add('success-3d-active');
+
+          // Activate Glassmorphic Vision 3D Overlay
+          const overlay = document.getElementById('auth-3d-overlay');
+          const titleElem = document.getElementById('vision-3d-title');
+          const subElem = document.getElementById('vision-3d-subtitle');
+          const pBar = document.getElementById('vision-3d-progress');
+
+          if (overlay) overlay.classList.add('active');
+
+          // Animated Message Sequence Timers (2.4 seconds total duration)
+          const messages = [
+            { t: 0, title: 'Authenticating...', sub: 'Verifying Credentials & Token' },
+            { t: 600, title: 'Verifying Account...', sub: 'Permissions & Staff Access Verified' },
+            { t: 1200, title: 'Loading Inventory...', sub: 'Syncing Real-Time Product Database' },
+            { t: 1800, title: 'Initializing POS...', sub: 'Setting Up Cashier Terminal Engine' },
+            { t: 2300, title: 'Welcome Back!', sub: `Access Granted. Hello, ${res.user.name || 'Cashier'}` }
+          ];
+
+          messages.forEach(m => {
+            setTimeout(() => {
+              if (titleElem) titleElem.innerText = m.title;
+              if (subElem) subElem.innerText = m.sub;
+            }, m.t);
+          });
+
+          // Fill 3D glowing progress bar
           setTimeout(() => {
             if (pBar) pBar.style.width = '100%';
           }, 50);
 
+          // Final Cinematic Zoom into Dashboard
           setTimeout(async () => {
-            if (overlay) overlay.style.display = 'none';
-            document.getElementById('auth-view').style.display = 'none';
-            document.getElementById('app-view').style.display = 'block';
+            if (overlay) overlay.classList.remove('active');
+            if (authCard) {
+              authCard.classList.remove('success-3d-active');
+              authCard.style.transform = 'scale(1.1) rotateX(15deg)';
+              authCard.style.opacity = '0';
+            }
 
-            if (pBar) pBar.style.width = '0%';
-            resetBtn();
+            setTimeout(async () => {
+              document.getElementById('auth-view').style.display = 'none';
+              const appView = document.getElementById('app-view');
+              if (appView) {
+                appView.style.display = 'block';
+                appView.classList.add('cinematic-zoom-in');
+              }
 
-            await Promise.all([
-              this.loadProducts(),
-              this.refreshDashboard(),
-              this.loadSalesHistory()
-            ]);
-            this.fetchAiInsights();
-          }, 1400);
+              if (pBar) pBar.style.width = '0%';
+              if (emailInput) emailInput.disabled = false;
+              if (passwordInput) passwordInput.disabled = false;
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('btn-3d-glowing');
+                submitBtn.innerHTML = origBtnHtml;
+              }
+              if (authCard) {
+                authCard.style.transform = '';
+                authCard.style.opacity = '';
+              }
+
+              await Promise.all([
+                this.loadProducts(),
+                this.refreshDashboard(),
+                this.loadSalesHistory()
+              ]);
+              this.fetchAiInsights();
+            }, 400);
+          }, 2600);
         } else {
-          resetBtn();
+          throw new Error('Authentication token not received.');
         }
       } catch (err) {
-        resetBtn();
-        alert('Login Failed: ' + err.message);
+        // AUTH FAILURE! Trigger 3D Shake & Soft Red Flash Glow
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('btn-3d-glowing');
+          submitBtn.innerHTML = origBtnHtml;
+        }
+
+        if (authCard) {
+          authCard.classList.add('shake-3d-error');
+          setTimeout(() => authCard.classList.remove('shake-3d-error'), 650);
+        }
+
+        alert('Authentication Failed: ' + (err.message || 'Invalid email or password'));
       }
     } else if (mode === 'register') {
       const userData = {
@@ -578,24 +646,35 @@ class POSApp {
           const cashierLabel = document.getElementById('cashier-name-label');
           if (cashierLabel) cashierLabel.innerText = res.user.name;
 
-          const overlay = document.getElementById('auth-success-overlay');
-          const titleElem = document.getElementById('success-cashier-title');
-          const pBar = document.getElementById('success-progress-bar');
+          if (authCard) authCard.classList.add('success-3d-active');
+          const overlay = document.getElementById('auth-3d-overlay');
+          const titleElem = document.getElementById('vision-3d-title');
+          const subElem = document.getElementById('vision-3d-subtitle');
+          const pBar = document.getElementById('vision-3d-progress');
 
-          if (titleElem) titleElem.innerText = `Registration Complete! Welcome ${res.user.name}`;
-          if (overlay) overlay.style.display = 'flex';
+          if (titleElem) titleElem.innerText = 'Registration Complete!';
+          if (subElem) subElem.innerText = `Welcome to QuickBill POS, ${res.user.name}`;
+          if (overlay) overlay.classList.add('active');
 
           setTimeout(() => {
             if (pBar) pBar.style.width = '100%';
           }, 50);
 
           setTimeout(async () => {
-            if (overlay) overlay.style.display = 'none';
+            if (overlay) overlay.classList.remove('active');
+            if (authCard) authCard.classList.remove('success-3d-active');
             document.getElementById('auth-view').style.display = 'none';
-            document.getElementById('app-view').style.display = 'block';
+            const appView = document.getElementById('app-view');
+            if (appView) {
+              appView.style.display = 'block';
+              appView.classList.add('cinematic-zoom-in');
+            }
 
             if (pBar) pBar.style.width = '0%';
-            resetBtn();
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = origBtnHtml;
+            }
 
             await Promise.all([
               this.loadProducts(),
@@ -603,12 +682,17 @@ class POSApp {
               this.loadSalesHistory()
             ]);
             this.fetchAiInsights();
-          }, 1400);
-        } else {
-          resetBtn();
+          }, 2400);
         }
       } catch (err) {
-        resetBtn();
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = origBtnHtml;
+        }
+        if (authCard) {
+          authCard.classList.add('shake-3d-error');
+          setTimeout(() => authCard.classList.remove('shake-3d-error'), 650);
+        }
         if (err.message && err.message.includes('already exists')) {
           alert('This email is already registered in your database! Switching you to the Sign In tab...');
           document.getElementById('login-email').value = userData.email;

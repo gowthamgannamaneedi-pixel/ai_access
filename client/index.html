@@ -46,18 +46,26 @@
   <!-- 1. FULL-SCREEN LOGIN / AUTHENTICATION VIEW -->
   <!-- ========================================== -->
   <div id="auth-view" class="auth-page-container">
-    <div class="auth-card" style="position:relative; overflow:hidden;">
-      <!-- Authentication Success Animation Overlay -->
-      <div id="auth-success-overlay" style="display:none; position:absolute; inset:0; background:var(--bg-card); z-index:50; border-radius:var(--radius-lg); flex-direction:column; align-items:center; justify-content:center; gap:1rem; padding:2rem; text-align:center;">
-        <div style="width:68px; height:68px; background:rgba(16,185,129,0.15); border:2px solid var(--success); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2.2rem; animation:popCheckmark 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
-          🟢
+    <div class="auth-card" id="main-auth-card" style="position:relative; overflow:hidden;">
+      <!-- Apple Vision Pro & Tesla 3D Stage Overlay -->
+      <div id="auth-3d-overlay" class="auth-3d-overlay">
+        <div class="vision-3d-stage">
+          <div class="vision-3d-ring"></div>
+          <div class="vision-3d-ring-outer"></div>
+          <div class="particle-3d p1"></div>
+          <div class="particle-3d p2"></div>
+          <div class="particle-3d p3"></div>
+          <div class="particle-3d p4"></div>
+          <img src="/assets/logo.png" alt="QuickBill POS" style="width:54px; height:auto; filter:drop-shadow(0 4px 14px rgba(37,99,235,0.4)); transform:translateZ(35px);">
         </div>
-        <div>
-          <h3 style="font-size:1.25rem; font-weight:700; color:var(--text-main); margin-bottom:0.25rem;" id="success-cashier-title">Access Granted!</h3>
-          <p style="font-size:0.85rem; color:var(--text-muted);" id="success-cashier-sub">Redirecting to Cashier Terminal...</p>
+
+        <div style="margin-top:0.5rem;">
+          <h3 style="font-size:1.2rem; font-weight:700; color:var(--text-main); margin-bottom:0.25rem;" id="vision-3d-title">Authenticating...</h3>
+          <p style="font-size:0.82rem; color:var(--text-muted); font-weight:500;" id="vision-3d-subtitle">Verifying Account Permissions</p>
         </div>
-        <div style="width:100%; max-width:240px; height:6px; background:var(--bg-dark); border-radius:3px; overflow:hidden; border:1px solid var(--border-color);">
-          <div id="success-progress-bar" style="width:0%; height:100%; background:var(--success); transition:width 1.2s ease-in-out;"></div>
+
+        <div style="width:100%; max-width:260px; height:6px; background:var(--bg-dark); border-radius:3px; overflow:hidden; border:1px solid var(--border-color); box-shadow:inset 0 1px 2px rgba(0,0,0,0.08);">
+          <div id="vision-3d-progress" style="width:0%; height:100%; background:linear-gradient(90deg, #2563EB, #38BDF8); border-radius:3px; transition:width 2.4s cubic-bezier(0.1, 0.9, 0.2, 1); box-shadow:0 0 12px rgba(56, 189, 248, 0.6);"></div>
         </div>
       </div>
 

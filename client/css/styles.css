@@ -71,31 +71,175 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* App Pre-Loader Keyframe Animations */
-@keyframes spinLoader {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+/* ====================================================== */
+/* APPLE VISION PRO & TESLA GRADE 3D LOGIN ANIMATIONS     */
+/* ====================================================== */
+
+.auth-page-container {
+  perspective: 1200px;
+  perspective-origin: 50% 50%;
+  position: relative;
+  overflow: hidden;
 }
 
-@keyframes pulseLogo {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.05); opacity: 0.88; }
+/* 3D Card States */
+.auth-card {
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.8s ease, border-color 0.4s ease;
+  will-change: transform, box-shadow;
 }
 
-@keyframes popCheckmark {
-  0% { transform: scale(0); opacity: 0; }
-  80% { transform: scale(1.15); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
+/* 3D Success Lifting & Floating Tilt */
+.auth-card.success-3d-active {
+  transform: rotateX(8deg) rotateY(-6deg) translateZ(40px) scale(1.02);
+  box-shadow: 0 30px 70px -15px rgba(37, 99, 235, 0.35), 0 20px 40px -20px rgba(0, 0, 0, 0.3) !important;
+  border-color: rgba(37, 99, 235, 0.6) !important;
+  animation: float3DCard 3s ease-in-out infinite alternate;
 }
 
-.btn-spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top: 2px solid #ffffff;
+@keyframes float3DCard {
+  0% { transform: rotateX(8deg) rotateY(-6deg) translateZ(40px) translateY(0px) scale(1.02); }
+  50% { transform: rotateX(12deg) rotateY(-2deg) translateZ(55px) translateY(-8px) scale(1.03); }
+  100% { transform: rotateX(6deg) rotateY(-10deg) translateZ(35px) translateY(4px) scale(1.015); }
+}
+
+/* 3D Logo Pop Out & Rotation */
+.auth-brand img {
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.8s ease;
+}
+
+.auth-card.success-3d-active .auth-brand img {
+  transform: translateZ(75px) scale(1.15) rotateZ(360deg);
+  filter: drop-shadow(0 12px 24px rgba(37, 99, 235, 0.5)) drop-shadow(0 0 20px rgba(37, 99, 235, 0.4)) !important;
+}
+
+/* 3D Glowing Button State */
+.auth-submit-btn {
+  transform-style: preserve-3d;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+.auth-submit-btn.btn-3d-glowing {
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 50%, #3B82F6 100%) !important;
+  box-shadow: 0 8px 25px rgba(37, 99, 235, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
+  transform: translateZ(30px) scale(1.02);
+  letter-spacing: 0.5px;
+}
+
+/* 3D Failure Shake & Red Glow */
+.auth-card.shake-3d-error {
+  animation: shake3DCard 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  border-color: #DC2626 !important;
+  box-shadow: 0 0 35px rgba(220, 38, 38, 0.45) !important;
+}
+
+@keyframes shake3DCard {
+  10%, 90% { transform: translate3d(-2px, 0, 0) rotateY(-3deg); }
+  20%, 80% { transform: translate3d(4px, 0, 0) rotateY(5deg); }
+  30%, 50%, 70% { transform: translate3d(-8px, 0, 0) rotateY(-8deg); }
+  40%, 60% { transform: translate3d(8px, 0, 0) rotateY(8deg); }
+}
+
+/* Fullscreen Vision Pro Glassmorphism Overlay */
+.auth-3d-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(248, 250, 252, 0.94);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 2rem;
+  text-align: center;
+  border-radius: var(--radius-lg);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+  transform-style: preserve-3d;
+}
+
+.auth-3d-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 3D Orbiting Loading Ring & Floating Particles */
+.vision-3d-stage {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  perspective: 600px;
+}
+
+.vision-3d-ring {
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
-  animation: spinLoader 0.6s linear infinite;
-  display: inline-block;
+  border: 3px solid transparent;
+  border-top-color: var(--primary);
+  border-right-color: #38BDF8;
+  box-shadow: 0 0 25px rgba(56, 189, 248, 0.5);
+  animation: rotate3DRing 1.2s linear infinite;
+}
+
+.vision-3d-ring-outer {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 2px dashed rgba(37, 99, 235, 0.3);
+  animation: rotate3DRingReverse 3s linear infinite;
+}
+
+@keyframes rotate3DRing {
+  0% { transform: rotateX(45deg) rotateY(0deg) rotateZ(0deg); }
+  100% { transform: rotateX(45deg) rotateY(0deg) rotateZ(360deg); }
+}
+
+@keyframes rotate3DRingReverse {
+  0% { transform: rotateX(45deg) rotateY(0deg) rotateZ(360deg); }
+  100% { transform: rotateX(45deg) rotateY(0deg) rotateZ(0deg); }
+}
+
+/* Floating Particles */
+.particle-3d {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--primary);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--primary);
+  animation: orbitParticle 2.5s ease-in-out infinite alternate;
+}
+
+.particle-3d.p1 { top: 10%; left: 20%; animation-delay: 0s; }
+.particle-3d.p2 { top: 70%; right: 15%; animation-delay: 0.4s; background: #38BDF8; box-shadow: 0 0 12px #38BDF8; }
+.particle-3d.p3 { bottom: 15%; left: 25%; animation-delay: 0.8s; background: #818CF8; box-shadow: 0 0 12px #818CF8; }
+.particle-3d.p4 { top: 30%; right: 25%; animation-delay: 1.2s; }
+
+@keyframes orbitParticle {
+  0% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0.4; }
+  50% { transform: translate3d(15px, -20px, 30px) scale(1.3); opacity: 1; }
+  100% { transform: translate3d(-15px, 20px, -20px) scale(0.7); opacity: 0.3; }
+}
+
+/* Cinematic Dashboard Zoom Entry */
+#app-view.cinematic-zoom-in {
+  animation: zoomInCinematic 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes zoomInCinematic {
+  0% { opacity: 0; transform: scale(0.92) translateZ(-100px); filter: blur(8px); }
+  100% { opacity: 1; transform: scale(1) translateZ(0); filter: blur(0); }
 }
 
 /* Header & Navbar */
