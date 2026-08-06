@@ -46,7 +46,21 @@
   <!-- 1. FULL-SCREEN LOGIN / AUTHENTICATION VIEW -->
   <!-- ========================================== -->
   <div id="auth-view" class="auth-page-container">
-    <div class="auth-card">
+    <div class="auth-card" style="position:relative; overflow:hidden;">
+      <!-- Authentication Success Animation Overlay -->
+      <div id="auth-success-overlay" style="display:none; position:absolute; inset:0; background:var(--bg-card); z-index:50; border-radius:var(--radius-lg); flex-direction:column; align-items:center; justify-content:center; gap:1rem; padding:2rem; text-align:center;">
+        <div style="width:68px; height:68px; background:rgba(16,185,129,0.15); border:2px solid var(--success); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2.2rem; animation:popCheckmark 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+          🟢
+        </div>
+        <div>
+          <h3 style="font-size:1.25rem; font-weight:700; color:var(--text-main); margin-bottom:0.25rem;" id="success-cashier-title">Access Granted!</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted);" id="success-cashier-sub">Redirecting to Cashier Terminal...</p>
+        </div>
+        <div style="width:100%; max-width:240px; height:6px; background:var(--bg-dark); border-radius:3px; overflow:hidden; border:1px solid var(--border-color);">
+          <div id="success-progress-bar" style="width:0%; height:100%; background:var(--success); transition:width 1.2s ease-in-out;"></div>
+        </div>
+      </div>
+
       <div class="auth-brand">
         <img src="/assets/logo.png" alt="QuickBill POS" style="width:140px; height:auto; margin:0 auto 0.75rem; display:block; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.08));">
         <p class="auth-subtitle">Enterprise Retail POS & Smart Inventory System</p>

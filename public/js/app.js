@@ -497,6 +497,21 @@ class POSApp {
 
   async handleAuthSubmit(e, mode) {
     e.preventDefault();
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<div style="display:flex; align-items:center; justify-content:center; gap:0.5rem;"><div class="btn-spinner"></div> <span>Authenticating Credentials...</span></div>`;
+    }
+
+    const resetBtn = () => {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origBtnHtml;
+      }
+    };
+
     if (mode === 'login') {
       const email = document.getElementById('login-email').value;
       const password = document.getElementById('login-password').value;
@@ -507,16 +522,42 @@ class POSApp {
           API.setToken(res.token);
           sessionStorage.setItem('qb_active_session', 'true');
           this.currentUser = res.user;
-          document.getElementById('cashier-name-label').innerText = res.user.name;
-          document.getElementById('auth-view').style.display = 'none';
-          document.getElementById('app-view').style.display = 'block';
 
-          await this.loadProducts();
-          await this.loadDashboardStats();
-          await this.loadSalesHistory();
-          this.fetchAiInsights();
+          const cashierLabel = document.getElementById('cashier-name-label');
+          if (cashierLabel) cashierLabel.innerText = res.user.name;
+
+          // Trigger Success Animation Overlay
+          const overlay = document.getElementById('auth-success-overlay');
+          const titleElem = document.getElementById('success-cashier-title');
+          const pBar = document.getElementById('success-progress-bar');
+
+          if (titleElem) titleElem.innerText = `Access Granted! Welcome ${res.user.name || 'Cashier'}`;
+          if (overlay) overlay.style.display = 'flex';
+          
+          setTimeout(() => {
+            if (pBar) pBar.style.width = '100%';
+          }, 50);
+
+          setTimeout(async () => {
+            if (overlay) overlay.style.display = 'none';
+            document.getElementById('auth-view').style.display = 'none';
+            document.getElementById('app-view').style.display = 'block';
+
+            if (pBar) pBar.style.width = '0%';
+            resetBtn();
+
+            await Promise.all([
+              this.loadProducts(),
+              this.refreshDashboard(),
+              this.loadSalesHistory()
+            ]);
+            this.fetchAiInsights();
+          }, 1400);
+        } else {
+          resetBtn();
         }
       } catch (err) {
+        resetBtn();
         alert('Login Failed: ' + err.message);
       }
     } else if (mode === 'register') {
@@ -533,18 +574,43 @@ class POSApp {
           API.setToken(res.token);
           sessionStorage.setItem('qb_active_session', 'true');
           this.currentUser = res.user;
-          document.getElementById('cashier-name-label').innerText = res.user.name;
-          document.getElementById('auth-view').style.display = 'none';
-          document.getElementById('app-view').style.display = 'block';
 
-          await this.loadProducts();
-          await this.loadDashboardStats();
-          await this.loadSalesHistory();
-          this.fetchAiInsights();
+          const cashierLabel = document.getElementById('cashier-name-label');
+          if (cashierLabel) cashierLabel.innerText = res.user.name;
+
+          const overlay = document.getElementById('auth-success-overlay');
+          const titleElem = document.getElementById('success-cashier-title');
+          const pBar = document.getElementById('success-progress-bar');
+
+          if (titleElem) titleElem.innerText = `Registration Complete! Welcome ${res.user.name}`;
+          if (overlay) overlay.style.display = 'flex';
+
+          setTimeout(() => {
+            if (pBar) pBar.style.width = '100%';
+          }, 50);
+
+          setTimeout(async () => {
+            if (overlay) overlay.style.display = 'none';
+            document.getElementById('auth-view').style.display = 'none';
+            document.getElementById('app-view').style.display = 'block';
+
+            if (pBar) pBar.style.width = '0%';
+            resetBtn();
+
+            await Promise.all([
+              this.loadProducts(),
+              this.refreshDashboard(),
+              this.loadSalesHistory()
+            ]);
+            this.fetchAiInsights();
+          }, 1400);
+        } else {
+          resetBtn();
         }
       } catch (err) {
+        resetBtn();
         if (err.message && err.message.includes('already exists')) {
-          alert('This email is already registered in your Supabase database! Switching you to the Sign In tab...');
+          alert('This email is already registered in your database! Switching you to the Sign In tab...');
           document.getElementById('login-email').value = userData.email;
           this.switchAuthTab('login');
         } else {
