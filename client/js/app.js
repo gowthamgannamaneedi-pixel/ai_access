@@ -416,6 +416,18 @@ class POSApp {
     this.applyTranslations(this.currentLang);
   }
 
+  togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    if (input.type === 'password') {
+      input.type = 'text';
+      if (btn) btn.innerText = '🙈';
+    } else {
+      input.type = 'password';
+      if (btn) btn.innerText = '👁️';
+    }
+  }
+
   switchAuthTab(tab) {
     const loginForm = document.getElementById('auth-login-form');
     const regForm = document.getElementById('auth-register-form');
