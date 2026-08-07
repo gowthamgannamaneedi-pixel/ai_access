@@ -180,37 +180,65 @@ body {
   100% { transform: scale(2.4); opacity: 0; border-color: rgba(37, 99, 235, 0); }
 }
 
-/* Glassmorphism Card Glare Specular Reflection */
+/* Glassmorphism Card Glare - static, no movement */
 .auth-card::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.1) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.05) 100%);
   pointer-events: none;
   border-radius: inherit;
-  opacity: 0.6;
-  transition: opacity 0.3s ease;
+  opacity: 0.4;
 }
 
 
-/* 3D Glowing Button State */
+/* Glowing Button State - glow only, no 3D transform */
 .auth-submit-btn {
-  transform-style: preserve-3d;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background 0.4s ease, box-shadow 0.4s ease;
   position: relative;
 }
 
 .auth-submit-btn.btn-3d-glowing {
   background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 50%, #3B82F6 100%) !important;
   box-shadow: 0 8px 25px rgba(37, 99, 235, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
-  transform: translateZ(30px) scale(1.02);
   letter-spacing: 0.5px;
 }
 
-/* Failure Red Glow only - no positional shake */
+/* Button Spinner Animation */
+.btn-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top: 2px solid #ffffff;
+  border-radius: 50%;
+  animation: spinBtn 0.8s linear infinite;
+}
+
+@keyframes spinBtn {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Failure Red Glow only - no movement, no shake */
 .auth-card.shake-3d-error {
   border-color: #DC2626 !important;
   box-shadow: 0 0 35px rgba(220, 38, 38, 0.45) !important;
+  /* LOCKED: card stays fixed center, never moves */
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+/* Success state - glow only, no movement */
+.auth-card.success-3d-active {
+  border-color: #2563EB !important;
+  box-shadow: 0 0 40px rgba(37, 99, 235, 0.35) !important;
+  /* LOCKED: card stays fixed center, never moves */
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
 }
 
 /* Fullscreen Vision Pro Glassmorphism Overlay */
@@ -232,7 +260,6 @@ body {
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.5s ease, visibility 0.5s ease;
-  transform-style: preserve-3d;
 }
 
 .auth-3d-overlay.active {
@@ -952,10 +979,14 @@ body {
 }
 
 .auth-card {
+  /* PERMANENTLY FIXED CENTER - NEVER MOVES */
   position: fixed !important;
   top: 50% !important;
   left: 50% !important;
   transform: translate(-50%, -50%) !important;
+  /* Block any JS from overriding transform */
+  animation: none !important;
+  rotate: none !important;
   z-index: 10;
   background: #FFFFFF !important;
   border: 1px solid #E2E8F0 !important;
@@ -965,7 +996,8 @@ body {
   max-width: 420px;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04) !important;
   color: #0F172A !important;
-  transition: box-shadow 0.4s ease, border-color 0.4s ease;
+  /* Only allow box-shadow and border-color transitions */
+  transition: box-shadow 0.4s ease, border-color 0.4s ease !important;
   will-change: box-shadow;
 }
 

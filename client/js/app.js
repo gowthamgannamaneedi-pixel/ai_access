@@ -549,7 +549,7 @@ class POSApp {
           if (emailInput) emailInput.disabled = true;
           if (passwordInput) passwordInput.disabled = true;
 
-          // Lift card in 3D perspective
+          // Add success glow (card stays fixed, only border/shadow changes)
           if (authCard) authCard.classList.add('success-3d-active');
 
           // Activate Glassmorphic Vision 3D Overlay
@@ -637,8 +637,8 @@ class POSApp {
                 submitBtn.innerHTML = origBtnHtml;
               }
               if (authCard) {
-                authCard.style.transform = '';
-                authCard.style.opacity = '';
+                // Remove success glow class - card stays fixed, no transform changes
+                authCard.classList.remove('success-3d-active');
               }
 
               await Promise.all([
