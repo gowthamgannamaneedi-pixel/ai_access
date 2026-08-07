@@ -817,19 +817,21 @@ class POSApp {
       return;
     }
 
-    grid.innerHTML = this.products.map(p => `
+    grid.innerHTML = this.products.map(p => {
+      const isLowStock = p.stockQuantity <= p.minStockThreshold;
+      return `
       <div class="product-card" onclick="window.POS_APP.addToCartById('${p._id}')">
         <img src="${p.imageUrl}" class="product-img" alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?w=400&q=80'">
         <div class="product-title">${p.name}</div>
         <div class="product-sku">${this.t('th_sku')}: ${p.barcode}</div>
         <div class="product-footer">
           <span class="product-price">₹${p.price.toFixed(2)}</span>
-          <span class="stock-tag ${p.stockQuantity <= (p.minStockThreshold || 5) ? 'low' : ''}">
+          <span class="stock-tag ${isLowStock ? 'low' : ''}">
             ${this.t('th_stock')}: ${p.stockQuantity}
           </span>
         </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
   }
 
   filterCategory(cat) {
@@ -1211,11 +1213,29 @@ class POSApp {
   }
 
   // --- INVENTORY MANAGER CRUD ---
+
+  // Returns expiry status: 'Expired' (< today) | 'Expiring Soon' (<=30 days) | 'Fresh' (>30 days) | 'N/A'
+  getExpiryStatus(expiryDate) {
+    if (!expiryDate) return 'N/A';
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const expDate = new Date(expiryDate);
+    expDate.setHours(0, 0, 0, 0);
+    const diffDays = Math.ceil((expDate - today) / (1000 * 60 * 60 * 24));
+    if (diffDays < 0) return 'Expired';
+    if (diffDays <= 30) return 'Expiring Soon';
+    return 'Fresh';
+  }
+
   renderInventoryTable() {
     const tbody = document.getElementById('inventory-table-body');
     if (!tbody) return;
 
-    tbody.innerHTML = this.products.map(p => `
+    tbody.innerHTML = this.products.map(p => {
+      const isLowStock = p.stockQuantity <= p.minStockThreshold;
+      const expiryStatus = this.getExpiryStatus(p.expiryDate);
+      const expiryColor = expiryStatus === 'Expired' ? 'var(--danger)' : expiryStatus === 'Expiring Soon' ? 'var(--warning)' : 'var(--success)';
+      return `
       <tr>
         <td><img src="${p.imageUrl}" style="width:40px; height:40px; border-radius:6px; object-fit:cover; border:1px solid var(--border-color);" onerror="this.src='https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?w=400&q=80'"></td>
         <td><strong>${p.sku}</strong><br><small style="color:var(--text-muted);">${p.barcode}</small></td>
@@ -1223,13 +1243,18 @@ class POSApp {
         <td><span style="background:var(--bg-dark); border:1px solid var(--border-color); padding:0.2rem 0.5rem; border-radius:12px; font-size:0.8rem;">${p.category}</span></td>
         <td style="color:var(--success); font-weight:700;">₹${p.price.toFixed(2)}</td>
         <td>₹${(p.costPrice || 0).toFixed(2)}</td>
-        <td><span class="stock-tag ${p.stockQuantity <= (p.minStockThreshold || 5) ? 'low' : ''}">${p.stockQuantity} ${p.unit || 'pcs'}</span></td>
+        <td><span class="stock-tag ${isLowStock ? 'low' : ''}">${p.stockQuantity} ${p.unit || 'pcs'}</span></td>
+        <td>
+          <span style="font-size:0.75rem; color:${expiryColor};">
+            ${expiryStatus === 'N/A' ? '' : expiryStatus + (p.expiryDate ? ' (' + String(p.expiryDate).split('T')[0] + ')' : '')}
+          </span>
+        </td>
         <td style="white-space:nowrap;">
           <button onclick="window.POS_APP.editProduct('${p._id}')" style="background:var(--primary); color:#ffffff; border:none; padding:0.4rem 0.75rem; border-radius:var(--radius-sm); font-weight:600; font-family:inherit; cursor:pointer; font-size:0.82rem;">✏️ Edit</button>
           <button onclick="window.POS_APP.promptDeleteProduct('${p._id}')" style="background:var(--danger); color:#ffffff; border:none; padding:0.4rem 0.75rem; border-radius:var(--radius-sm); font-weight:600; font-family:inherit; cursor:pointer; font-size:0.82rem; margin-left:0.35rem;">🗑️ Delete</button>
         </td>
-      </tr>
-    `).join('');
+      </tr>`;
+    }).join('');
   }
 
   previewImage(url) {
@@ -1252,16 +1277,15 @@ class POSApp {
     }
   }
 
+  // Single canonical openProductModal - handles Add and Edit with ALL fields
   openProductModal(product = null, publicDataOrBarcode = null) {
-    document.getElementById('prod-id').value = product ? product._id : '';
+    const isEdit = product !== null;
+    const isPublicMatch = typeof publicDataOrBarcode === 'object' && publicDataOrBarcode !== null;
 
-    let isPublicMatch = typeof publicDataOrBarcode === 'object' && publicDataOrBarcode !== null;
-    let barcodeVal = '';
-    let nameVal = '';
-    let categoryVal = 'General';
+    let nameVal = '', barcodeVal = '', categoryVal = 'General';
     let imageVal = 'https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?w=400&q=80';
 
-    if (product) {
+    if (isEdit) {
       nameVal = product.name;
       barcodeVal = product.barcode;
       categoryVal = product.category;
@@ -1277,16 +1301,33 @@ class POSApp {
       barcodeVal = `${Math.floor(1000000000000 + Math.random() * 9000000000000)}`;
     }
 
+    // Hidden product ID
+    document.getElementById('prod-id').value = isEdit ? product._id : '';
+
+    // Populate all visible fields
     document.getElementById('prod-name').value = nameVal;
     document.getElementById('prod-barcode').value = barcodeVal;
     document.getElementById('prod-category').value = categoryVal;
-    document.getElementById('prod-price').value = product ? product.price : '';
-    document.getElementById('prod-cost').value = product ? (product.costPrice || '') : '';
-    document.getElementById('prod-stock').value = product ? product.stockQuantity : 25;
+    document.getElementById('prod-price').value = isEdit ? product.price : '';
+    document.getElementById('prod-cost').value = isEdit ? (product.costPrice || '') : '';
+    document.getElementById('prod-stock').value = isEdit ? product.stockQuantity : 10;
+
+    // Min stock threshold - use actual product value (not the default || 5 override)
+    const minStockInput = document.getElementById('prod-min-stock');
+    if (minStockInput) minStockInput.value = isEdit ? (product.minStockThreshold ?? 5) : 5;
+
+    // Expiry date - strip time portion so <input type="date"> gets YYYY-MM-DD
+    const expiryInput = document.getElementById('prod-expiry');
+    if (expiryInput) {
+      expiryInput.value = (isEdit && product.expiryDate)
+        ? String(product.expiryDate).split('T')[0]
+        : '';
+    }
+
     document.getElementById('prod-image').value = imageVal;
     this.previewImage(imageVal);
 
-    if (product) {
+    if (isEdit) {
       document.getElementById('product-modal-title').innerText = '✏️ Edit Product';
     } else if (isPublicMatch) {
       document.getElementById('product-modal-title').innerText = `✨ Add Scanned Product (${publicDataOrBarcode.name})`;
@@ -1299,78 +1340,10 @@ class POSApp {
     document.getElementById('product-modal').classList.add('active');
 
     setTimeout(() => {
-      if (isPublicMatch) {
-        // If public details are found, focus directly on Selling Price!
-        const priceInput = document.getElementById('prod-price');
-        if (priceInput) priceInput.focus();
-      } else {
-        const nameInput = document.getElementById('prod-name');
-        if (nameInput) nameInput.focus();
-      }
-    }, 150);
-  }
-
-  // --- INVENTORY MANAGER CRUD ---
-  renderInventoryTable() {
-    const tbody = document.getElementById('inventory-table-body');
-    if (!tbody) return;
-
-    tbody.innerHTML = this.products.map(p => `
-      <tr>
-        <td><img src="${p.imageUrl}" style="width:40px; height:40px; border-radius:6px; object-fit:cover; border:1px solid var(--border-color);" onerror="this.src='https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?w=400&q=80'"></td>
-        <td><strong>${p.sku}</strong><br><small style="color:var(--text-muted);">${p.barcode}</small></td>
-        <td style="font-weight:600; color:var(--text-main);">${p.name}</td>
-        <td><span style="background:var(--bg-dark); border:1px solid var(--border-color); padding:0.2rem 0.5rem; border-radius:12px; font-size:0.8rem;">${p.category}</span></td>
-        <td style="color:var(--success); font-weight:700;">₹${p.price.toFixed(2)}</td>
-        <td>₹${(p.costPrice || 0).toFixed(2)}</td>
-        <td><span class="stock-tag ${p.stockQuantity <= (p.minStockThreshold || 5) ? 'low' : ''}">${p.stockQuantity} ${p.unit || 'pcs'}</span></td>
-        <td style="white-space:nowrap;">
-          <button onclick="window.POS_APP.editProduct('${p._id}')" style="background:var(--primary); color:#ffffff; border:none; padding:0.4rem 0.75rem; border-radius:var(--radius-sm); font-weight:600; font-family:inherit; cursor:pointer; font-size:0.82rem;">✏️ Edit</button>
-          <button onclick="window.POS_APP.promptDeleteProduct('${p._id}')" style="background:var(--danger); color:#ffffff; border:none; padding:0.4rem 0.75rem; border-radius:var(--radius-sm); font-weight:600; font-family:inherit; cursor:pointer; font-size:0.82rem; margin-left:0.35rem;">🗑️ Delete</button>
-        </td>
-      </tr>
-    `).join('');
-  }
-
-  previewImage(url) {
-    const preview = document.getElementById('prod-img-preview');
-    if (preview) {
-      preview.src = url || 'https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?w=400&q=80';
-    }
-  }
-
-  handleFileUpload(event) {
-    const file = event.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const base64Url = e.target.result;
-        document.getElementById('prod-image').value = base64Url;
-        this.previewImage(base64Url);
-      };
-      reader.readAsDataURL(file);
-    }
-  }
-
-  openProductModal(product = null, barcodeOverride = null) {
-    document.getElementById('prod-id').value = product ? product._id : '';
-    document.getElementById('prod-name').value = product ? product.name : '';
-    document.getElementById('prod-barcode').value = product ? product.barcode : (barcodeOverride || `${Math.floor(1000000000000 + Math.random() * 9000000000000)}`);
-    document.getElementById('prod-category').value = product ? product.category : 'General';
-    document.getElementById('prod-price').value = product ? product.price : '';
-    document.getElementById('prod-cost').value = product ? product.costPrice || '' : '';
-    document.getElementById('prod-stock').value = product ? product.stockQuantity : 10;
-
-    const defaultImg = product ? (product.imageUrl || product.image_url || '') : 'https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?w=400&q=80';
-    document.getElementById('prod-image').value = defaultImg;
-    this.previewImage(defaultImg);
-
-    document.getElementById('product-modal-title').innerText = product ? '✏️ Edit Product' : (barcodeOverride ? `➕ Add Scanned Product (${barcodeOverride})` : '➕ Add Product');
-    document.getElementById('product-modal').classList.add('active');
-
-    setTimeout(() => {
-      const nameInput = document.getElementById('prod-name');
-      if (nameInput) nameInput.focus();
+      const focusEl = isPublicMatch
+        ? document.getElementById('prod-price')
+        : document.getElementById('prod-name');
+      if (focusEl) focusEl.focus();
     }, 150);
   }
 
@@ -1426,63 +1399,91 @@ class POSApp {
 
   async saveProduct(e) {
     e.preventDefault();
-    const id = document.getElementById('prod-id').value;
+    const id = document.getElementById('prod-id').value.trim();
+    const isEdit = !!id;
     const imageUrl = document.getElementById('prod-image').value || 'https://images.unsplash.com/photo-1588964895597-cfccd6e2dbf9?w=400&q=80';
     const targetBarcode = document.getElementById('prod-barcode').value.trim();
 
     const productData = {
       name: document.getElementById('prod-name').value,
       barcode: targetBarcode,
-      sku: `SKU-${Math.floor(1000 + Math.random() * 9000)}`,
       category: document.getElementById('prod-category').value,
       price: parseFloat(document.getElementById('prod-price').value),
       costPrice: parseFloat(document.getElementById('prod-cost').value || 0),
       stockQuantity: parseInt(document.getElementById('prod-stock').value),
-      minStockThreshold: parseInt(document.getElementById('prod-min-stock')?.value || 5),
+      minStockThreshold: parseInt(document.getElementById('prod-min-stock')?.value ?? 5),
       expiryDate: document.getElementById('prod-expiry')?.value || null,
-      imageUrl: imageUrl
+      imageUrl
     };
+
+    // SKU is generated only for new products
+    if (!isEdit) {
+      productData.sku = `SKU-${Math.floor(1000 + Math.random() * 9000)}`;
+    }
 
     try {
       let savedProduct = null;
-      if (id) {
+
+      if (isEdit) {
+        // PUT /api/products/:id
         const res = await API.updateProduct(id, productData);
+        if (!res.success) throw new Error(res.message || 'Update failed');
         savedProduct = res.product;
       } else {
+        // POST /api/products
         const res = await API.createProduct(productData);
+        if (!res.success) throw new Error(res.message || 'Create failed');
         savedProduct = res.product;
       }
 
-      const itemToInsert = savedProduct || { ...productData, _id: String(Date.now()), id: String(Date.now()) };
+      // Normalize the returned product (_id must be set)
+      const normalizedItem = savedProduct || {
+        ...productData,
+        _id: id || String(Date.now()),
+        id: id || String(Date.now())
+      };
+      if (!normalizedItem._id && normalizedItem.id) normalizedItem._id = normalizedItem.id;
 
-      // Instantly update local state in real-time
-      const existingIdx = this.products.findIndex(p => p._id === itemToInsert._id || p.barcode === targetBarcode);
-      if (existingIdx !== -1) {
-        this.products[existingIdx] = { ...this.products[existingIdx], ...itemToInsert };
+      // Update local state immediately
+      if (isEdit) {
+        const existingIdx = this.products.findIndex(p => p._id === id || p.id === id);
+        if (existingIdx !== -1) {
+          this.products[existingIdx] = { ...this.products[existingIdx], ...normalizedItem };
+        }
       } else {
-        this.products.unshift(itemToInsert);
+        this.products.unshift(normalizedItem);
       }
 
       this.closeProductModal();
       this.renderProductsGrid();
       this.renderInventoryTable();
 
-      // Automatically add to billing cart if this product was created via barcode scan!
-      const newlyAdded = this.products.find(p => p.barcode === targetBarcode) || itemToInsert;
-      if (newlyAdded && (!id || this.autoAddToCartBarcode === targetBarcode)) {
+      // Auto-add to cart only for new products from barcode scan
+      if (!isEdit && this.autoAddToCartBarcode === targetBarcode) {
+        const newlyAdded = this.products.find(p => p._id === normalizedItem._id) || normalizedItem;
         this.playScanBeep();
         this.addToCart(newlyAdded);
-
         const toast = document.getElementById('ai-toast');
         if (toast) {
           toast.innerText = `✨ Product "${newlyAdded.name}" saved to Inventory & added to cart!`;
           toast.style.display = 'block';
           setTimeout(() => toast.style.display = 'none', 3500);
         }
+      } else {
+        const toast = document.getElementById('ai-toast');
+        if (toast) {
+          toast.innerText = isEdit
+            ? `✅ Product "${normalizedItem.name}" updated successfully!`
+            : `✨ Product "${normalizedItem.name}" added to inventory!`;
+          toast.style.display = 'block';
+          setTimeout(() => toast.style.display = 'none', 3000);
+        }
       }
       this.autoAddToCartBarcode = null;
+
+      // Reload fresh data from DB and refresh all dashboard counts
       await this.loadProducts();
-      this.refreshDashboard();
+      await this.refreshDashboard();
     } catch (err) {
       alert('Error saving product: ' + err.message);
     }
