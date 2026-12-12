@@ -8,6 +8,7 @@ const helmet = require('helmet');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
+require('./config/env.js');
 const supabase = require('./config/supabase.js');
 const errorHandler = require('./middleware/errorHandler.js');
 

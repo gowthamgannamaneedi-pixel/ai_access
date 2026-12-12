@@ -1,11 +1,12 @@
 const supabase = require('../config/supabase');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { jwtSecret } = require('../config/env');
 
 const generateToken = (id, role, name, email) => {
   return jwt.sign(
     { id, role, name, email },
-    process.env.JWT_SECRET || 'quickbill_super_secret_jwt_key_2026_safe',
+    jwtSecret,
     { expiresIn: process.env.JWT_EXPIRE || '30d' }
   );
 };

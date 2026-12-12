@@ -15,10 +15,8 @@ services:
       - key: SUPABASE_ANON_KEY
         value: sb_publishable_k4vYV6CgtleF70nYuzfmKw_IvAed86O
       - key: JWT_SECRET
-        value: quickbill_super_secret_jwt_key_2026_safe
+        sync: false
       - key: JWT_EXPIRE
         value: 30d
-      - key: GEMINI_API_KEY
-        value: AQ.Ab8RN6IcQAXm-Dsi6mw9ogldioX-1htItXS7VZxvW897hNlMEg
       - key: CLIENT_URL
         value: "*"
