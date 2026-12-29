@@ -1,9 +1,8 @@
 node_modules/
-client/node_modules/
-server/node_modules/
 .env
-server/.env
-dist/
-client/dist/
+.env.*
+!.env.example
+.data/
+.vercel/
 .DS_Store
 *.log

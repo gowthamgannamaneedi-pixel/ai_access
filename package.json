@@ -1,27 +1,38 @@
 {
-  "name": "quickbill-pos",
-  "version": "1.0.0",
-  "description": "Production-Ready QuickBill POS System with MERN Stack, Supabase PostgreSQL & Google Gemini AI",
-  "main": "server/server.js",
+  "name": "billkul",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Billing for every kind of business",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "start": "node server/server.js",
-    "dev": "node server/server.js",
-    "build": "echo 'Build complete for Vercel deployment'",
-    "vercel-build": "echo 'No build step required'"
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test --test-concurrency=4",
+    "migrate": "node server/scripts/migrate.js",
+    "set-owner": "node server/scripts/set-owner.js",
+    "set-admin": "node server/scripts/set-admin.js",
+    "demo": "node server/scripts/demo-data.js"
   },
+  "license": "MIT",
   "dependencies": {
-    "@google/generative-ai": "^0.14.0",
-    "@supabase/supabase-js": "^2.43.4",
-    "bcryptjs": "^2.4.3",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2",
-    "express-validator": "^7.1.0",
-    "helmet": "^7.1.0",
-    "jsonwebtoken": "^9.0.2",
-    "morgan": "^1.10.0"
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1"
   },
-  "keywords": ["pos", "mern", "supabase", "express", "gemini-ai", "pwa", "quickbill", "vercel"],
-  "author": "Antigravity Engineering",
-  "license": "MIT"
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@fontsource/hind-guntur": "^6.0.0",
+    "@fontsource/mukta": "^6.0.0",
+    "@fontsource/mukta-malar": "^6.0.0",
+    "html5-qrcode": "^2.3.9",
+    "qrcode-generator": "^2.0.4"
+  }
 }

@@ -1,21 +1,15 @@
 {
-  "short_name": "QuickBill POS",
-  "name": "QuickBill POS - Smart MERN & AI Point of Sale",
-  "icons": [
-    {
-      "src": "/assets/logo.png",
-      "type": "image/png",
-      "sizes": "192x192"
-    },
-    {
-      "src": "/assets/logo.png",
-      "type": "image/png",
-      "sizes": "512x512"
-    }
-  ],
+  "name": "Billkul",
+  "short_name": "Billkul",
+  "description": "Billing for every kind of business: shops, restaurants, salons and services",
   "start_url": "/",
-  "background_color": "#0f172a",
-  "theme_color": "#3b82f6",
+  "scope": "/",
   "display": "standalone",
-  "orientation": "any"
+  "background_color": "#ffffff",
+  "theme_color": "#ffd43b",
+  "icons": [
+    { "src": "/assets/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/assets/icon-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "/assets/icon-maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
 }
