@@ -1,5 +1,6 @@
 {
   "framework": null,
+  "regions": ["sin1"],
   "buildCommand": "node server/scripts/vercel-build.js",
   "outputDirectory": "client",
   "functions": { "api/index.js": { "includeFiles": "server/db/migrations/**" } },

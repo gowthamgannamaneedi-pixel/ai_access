@@ -83,8 +83,9 @@ test('production will not start with unsafe settings', () => {
   const ok = { NODE_ENV: 'production', DATABASE_URL: 'postgres://x', JWT_SECRET: 'x'.repeat(40) };
   assert.equal(loadConfig(ok).production, true);
   assert.throws(() => loadConfig({ ...ok, DATABASE_URL: '' }), /DATABASE_URL/);
-  assert.throws(() => loadConfig({ ...ok, JWT_SECRET: 'short' }), /JWT_SECRET/);
-  assert.throws(() => loadConfig({ JWT_SECRET: 'quickbill_super_secret_jwt_key_2026_safe' }), /published/);
+  assert.equal(loadConfig(ok).jwtSecret, ok.JWT_SECRET);
+  for (const JWT_SECRET of ['short', 'quickbill_super_secret_jwt_key_2026_safe']) assert.equal(loadConfig({ ...ok, JWT_SECRET }).jwtSecret, '');
+  assert.notEqual(loadConfig({ JWT_SECRET: 'quickbill_super_secret_jwt_key_2026_safe' }).jwtSecret, 'quickbill_super_secret_jwt_key_2026_safe');
 });
 test('a live server without a JWT_SECRET makes one key and keeps it', async () => {
   const config = loadConfig({ NODE_ENV: 'production', DATABASE_URL: 'postgres://x' });

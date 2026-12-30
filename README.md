@@ -66,7 +66,7 @@ Wikimedia Commons limits how often one address may search, and is sometimes too 
 ## Moving from version 1
 
 1. **Back up the database first.** The upgrade changes the tables and cannot be undone.
-2. Set `DATABASE_URL`, and remove the old `JWT_SECRET`. It was public, so it is refused.
+2. Set `DATABASE_URL`, and remove the old `JWT_SECRET`. It was public, so it is ignored.
 3. `npm run migrate`. Products, bills and expenses move into one shop called "My shop".
 4. `npm run set-owner -- you@example.com`. This prints a temporary password. Version 1 let anybody register with any role, so **all old logins are switched off**.
 5. `npm run set-admin -- you@example.com` if you want the admin portal.
