@@ -43,7 +43,7 @@ function showSignIn(newShop = false) {
       t(newShop ? 'new_shop' : 'sign_in'), async (fields) => {
         await signIn(newShop ? '/auth/register' : '/auth/login', fields);
         enter();
-      }), switchTo),
+      }), switchTo, !newShop && h('a', { href: '/admin' }, t('admin_sign_in'))),
     h('div.welcome-language', languagePicker(() => showSignIn(newShop)))));
 }
 

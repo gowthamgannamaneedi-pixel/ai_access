@@ -36,6 +36,7 @@ export const WORDS = {
   sign_in: ['Sign in', 'साइन इन', 'సైన్ ఇన్', 'உள்நுழை', 'Entrar'],
   sign_out: ['Sign out', 'साइन आउट', 'సైన్ అవుట్', 'வெளியேறு', 'Salir'],
   new_shop: ['Open a new shop', 'नई दुकान खोलें', 'కొత్త షాపు తెరవండి', 'புதிய கடை தொடங்கு', 'Crear una tienda'],
+  admin_sign_in: ['Admin sign-in (all shops)', 'एडमिन साइन इन (सभी दुकानें)', 'అడ్మిన్ సైన్ ఇన్ (అన్ని షాపులు)', 'நிர்வாகி உள்நுழைவு (எல்லாக் கடைகளும்)', 'Acceso de administrador (todas las tiendas)'],
   have_account: ['I already have an account', 'मेरा खाता पहले से है', 'నాకు ఖాతా ఉంది', 'எனக்குக் கணக்கு உள்ளது', 'Ya tengo una cuenta'],
   email: ['Email', 'ईमेल', 'ఈమెయిల్', 'மின்னஞ்சல்', 'Correo'],
   password: ['Password', 'पासवर्ड', 'పాస్‌వర్డ్', 'கடவுச்சொல்', 'Contraseña'],

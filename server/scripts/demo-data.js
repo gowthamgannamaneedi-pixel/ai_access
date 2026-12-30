@@ -165,6 +165,14 @@ for (const { items, ...more } of SHOPS) {
     name, category, price, costPrice, unit, gstRate, stock, expiryDate: expires ? inDays(expires) : null, picture: photoPath && [photoPath, credit] })) });
 }
 
+// Cashiers see less than owners: no costs, reports or settings.
+for (const [owner, name, email] of [[EMAIL, 'Demo cashier', 'cashier@example.com'], ['restaurant@example.com', 'Demo waiter', 'waiter@example.com']]) {
+  if (!await missing('users', email)) continue;
+  await post('/auth/login', { email: owner, password });
+  await post('/shop/staff', { name, email, password });
+  added.push(name);
+}
+
 // And somebody who looks after all of them.
 const adminPassword = 'demo-admin-2026';
 if (await missing('admins', 'admin@example.com')) await db.query('INSERT INTO admins (email, password_hash) VALUES ($1, $2)', ['admin@example.com', await hashPassword(adminPassword)]);
@@ -182,6 +190,7 @@ Example shops, all with the password ${password}
   Salon:       salon@example.com
   Repairs:     repairs@example.com
   Gifts:       gifts@example.com
+  Cashiers:    cashier@example.com (grocery), waiter@example.com (restaurant)
 Admin portal (/admin)
   Email:    admin@example.com
   Password: ${adminPassword}`);

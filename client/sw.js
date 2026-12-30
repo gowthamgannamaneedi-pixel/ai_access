@@ -1,6 +1,6 @@
 // Fresh files when there is a connection, saved ones when there is not or it is too slow.
 // Bills and products are not handled here: see js/store.js.
-const CACHE = 'quickbill-6';
+const CACHE = 'quickbill-7';
 const PHOTOS = 'qb-photos'; // Emptied when somebody signs out: see js/store.js.
 const FILES = [
   '/', '/manifest.json', '/css/app.css', '/assets/logo.svg', '/assets/icon-192.png', '/assets/icon-512.png', '/assets/icon-maskable.png',
