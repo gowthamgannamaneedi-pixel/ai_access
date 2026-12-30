@@ -39,13 +39,13 @@ Set these on the server (see `.env.example`):
 | Name | |
 |---|---|
 | `DATABASE_URL` | Any Postgres database: Supabase, Neon, Render... |
-| `JWT_SECRET` | New random text of at least 32 characters |
+| `JWT_SECRET` | Optional. Random text of at least 32 characters. Without it the server makes its own and keeps it in the database |
 | `ALLOW_SIGNUP` | `false` stops new shops from signing up. The admin portal has a switch for this too |
 
 Then create the tables once with `npm run migrate`, and again after each update that adds a migration. The server refuses to start while one is waiting.
 
 - **Render**: `render.yaml` is ready.
-- **Vercel**: `vercel.json` serves `client/` and runs the API from `api/index.js`.
+- **Vercel**: `vercel.json` serves `client/` and runs the API from `api/index.js`. Leave the project's Root Directory empty. Connect a Postgres database under Storage, for Production only. Publishing the live site creates or updates the tables by itself, so **back up the database before you publish a new migration**.
 
 ## The admin portal
 
@@ -66,7 +66,7 @@ Wikimedia Commons limits how often one address may search, and is sometimes too 
 ## Moving from version 1
 
 1. **Back up the database first.** The upgrade changes the tables and cannot be undone.
-2. Set `DATABASE_URL` and a new `JWT_SECRET`. The version 1 secret was public, so it is refused.
+2. Set `DATABASE_URL`, and remove the old `JWT_SECRET`. It was public, so it is refused.
 3. `npm run migrate`. Products, bills and expenses move into one shop called "My shop".
 4. `npm run set-owner -- you@example.com`. This prints a temporary password. Version 1 let anybody register with any role, so **all old logins are switched off**.
 5. `npm run set-admin -- you@example.com` if you want the admin portal.

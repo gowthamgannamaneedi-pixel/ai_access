@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import jwt from 'jsonwebtoken';
 import { loadConfig } from '../server/config.js';
-import { startApp } from './helpers.js';
+import { migrate, sessionSecret } from '../server/db/index.js';
+import { emptyDb, startApp } from './helpers.js';
 
 let app;
 before(async () => { app = await startApp(); });
@@ -84,4 +85,17 @@ test('production will not start with unsafe settings', () => {
   assert.throws(() => loadConfig({ ...ok, DATABASE_URL: '' }), /DATABASE_URL/);
   assert.throws(() => loadConfig({ ...ok, JWT_SECRET: 'short' }), /JWT_SECRET/);
   assert.throws(() => loadConfig({ JWT_SECRET: 'quickbill_super_secret_jwt_key_2026_safe' }), /published/);
+});
+test('a live server without a JWT_SECRET makes one key and keeps it', async () => {
+  const config = loadConfig({ NODE_ENV: 'production', DATABASE_URL: 'postgres://x' });
+  assert.equal(config.jwtSecret, '');
+  const db = await emptyDb();
+  try {
+    await migrate(db);
+    const [a, b] = await Promise.all([sessionSecret(db, config), sessionSecret(db, config)]);
+    assert.equal(a, b);
+    assert.equal(await sessionSecret(db, config), a);
+    assert.ok(a.length >= 64);
+    assert.equal(await sessionSecret(db, { jwtSecret: 'from-the-settings' }), 'from-the-settings');
+  } finally { await db.close(); }
 });

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { readdir, readFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -20,7 +21,8 @@ export async function openDb({ url, dir, caCert } = {}) {
       connectionString: url.replace(/([?&])sslmode=[^&]*&?/, '$1').replace(/[?&]$/, ''),
       max: 5,
       connectionTimeoutMillis: 10_000,
-      ssl: local ? false : caCert ? { ca: caCert } : { rejectUnauthorized: false },
+      // Neon's identity can be checked without a certificate of its own. Supabase needs DATABASE_CA_CERT for that.
+      ssl: local ? false : caCert ? { ca: caCert } : { rejectUnauthorized: /\.neon\.tech[:/?]/.test(url) },
     });
     pool.on('error', (err) => console.error('[db] idle connection lost:', err.message));
     return {
@@ -67,6 +69,13 @@ export async function pendingMigrations(db) {
   const [{ found }] = await db.query("SELECT to_regclass('public.schema_migrations') IS NOT NULL AS found");
   const done = found ? (await db.query('SELECT name FROM schema_migrations')).map((r) => r.name) : [];
   return (await migrationNames()).filter((name) => !done.includes(name));
+}
+
+/** The key that signs logins: the one from the settings, or a random one that is made once and kept in the database. */
+export async function sessionSecret(db, config) {
+  if (config.jwtSecret) return config.jwtSecret;
+  const [row] = await db.query('UPDATE app_settings SET session_secret = COALESCE(session_secret, $1) RETURNING session_secret', [randomBytes(48).toString('hex')]);
+  return row.session_secret;
 }
 
 /** Runs what is missing. Each file is one transaction: it applies fully or not at all. */

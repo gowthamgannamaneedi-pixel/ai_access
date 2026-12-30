@@ -16,7 +16,7 @@ test('a version 1 database moves over with its data', async () => {
     INSERT INTO sales (invoice_no, items, subtotal, tax, grand_total, payment_method) VALUES
       ('INV-1', '[{"barcode":"B1","name":"Milk","price":65,"quantity":2,"total":130}]', 130, 0, 130, 'cash'),
       ('INV-2', '[]', 100, 5, 105, 'Split (Cash: ₹50.00, Card: ₹0.00, UPI: ₹55.00)');`));
-  assert.deepEqual(await migrate(db), ['002_shops_gst_credit.sql', '003_admin.sql', '004_business.sql']);
+  assert.deepEqual(await migrate(db), ['002_shops_gst_credit.sql', '003_admin.sql', '004_business.sql', '005_session_secret.sql']);
   assert.deepEqual(await pendingMigrations(db), []);
   assert.deepEqual(await migrate(db), [], 'running it again does nothing');
 

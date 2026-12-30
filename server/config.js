@@ -23,7 +23,7 @@ export function loadConfig(env = process.env) {
   const production = env.NODE_ENV === 'production' || Boolean(env.VERCEL);
   const problems = [];
   if (production && !env.DATABASE_URL) problems.push('DATABASE_URL is missing. Without it, bills would be lost.');
-  if (production && (!env.JWT_SECRET || env.JWT_SECRET.length < 32)) problems.push('JWT_SECRET is missing or shorter than 32 characters.');
+  if (production && env.JWT_SECRET && env.JWT_SECRET.length < 32) problems.push('JWT_SECRET is shorter than 32 characters.');
   if (LEAKED_SECRETS.includes(env.JWT_SECRET)) problems.push('JWT_SECRET is the one published with version 1. Set a new one.');
   if (problems.length) throw new Error(`QuickBill cannot start:\n- ${problems.join('\n- ')}`);
 
@@ -33,7 +33,8 @@ export function loadConfig(env = process.env) {
     databaseUrl: env.DATABASE_URL || '',
     databaseCa: env.DATABASE_CA_CERT || '',
     databaseDir: path.join(dataDir, 'db'),
-    jwtSecret: env.JWT_SECRET || localSecret(),
+    // Empty on a live server without one: it then keeps its own in the database, see sessionSecret.
+    jwtSecret: env.JWT_SECRET || (production ? '' : localSecret()),
     allowSignup: env.ALLOW_SIGNUP !== 'false',
     clientDir: path.join(root, 'client'),
   };

@@ -1,5 +1,6 @@
 {
-  "buildCommand": null,
+  "framework": null,
+  "buildCommand": "node server/scripts/vercel-build.js",
   "outputDirectory": "client",
   "functions": { "api/index.js": { "includeFiles": "server/db/migrations/**" } },
   "rewrites": [
