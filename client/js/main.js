@@ -32,7 +32,7 @@ function showSignIn(newShop = false) {
   const switchTo = h('button.link', { type: 'button', onclick: () => showSignIn(!newShop) }, t(newShop ? 'have_account' : 'new_shop'));
   root.className = 'signed-out';
   root.replaceChildren(h('main.welcome',
-    h('section.brand', h('img', { src: '/assets/logo.svg', alt: '', width: 72, height: 72 }), h('h1', 'Billkul'), h('p', t('tagline')),
+    h('section.brand', h('img', { src: '/assets/logo.svg', alt: '', width: 72, height: 72 }), h('h1', 'QuickBill'), h('p', t('tagline')),
       h('div.window', ['sack', 'dish', 'shirt', 'medicine', 'scissors', 'plug', 'apple', 'burger', 'shoe', 'cup', 'tool', 'pencil'].map((k) => pictogram(k)))),
     h('section.door', h('h2', t(newShop ? 'new_shop' : 'sign_in')),
       form({ autocomplete: 'on' }, newShop
@@ -68,7 +68,7 @@ export function drawShell() {
   main = h('main');
   root.className = 'signed-in';
   root.replaceChildren(
-    h('nav', { 'aria-label': 'Billkul' }, h('div.shop', { title: state.shop.name }, h('img', { src: '/assets/logo.svg', alt: '', width: 40, height: 40 }), h('span', state.shop.name)),
+    h('nav', { 'aria-label': 'QuickBill' }, h('div.shop', { title: state.shop.name }, h('img', { src: '/assets/logo.svg', alt: '', width: 40, height: 40 }), h('span', state.shop.name)),
       allowed().map((name) => h('a', { href: `#/${name}`, 'data-view': name }, icon(name), h('span', navName(name)))), statusLine),
     main);
   showStatus();

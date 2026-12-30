@@ -25,7 +25,7 @@ export function loadConfig(env = process.env) {
   if (production && !env.DATABASE_URL) problems.push('DATABASE_URL is missing. Without it, bills would be lost.');
   if (production && (!env.JWT_SECRET || env.JWT_SECRET.length < 32)) problems.push('JWT_SECRET is missing or shorter than 32 characters.');
   if (LEAKED_SECRETS.includes(env.JWT_SECRET)) problems.push('JWT_SECRET is the one published with version 1. Set a new one.');
-  if (problems.length) throw new Error(`Billkul cannot start:\n- ${problems.join('\n- ')}`);
+  if (problems.length) throw new Error(`QuickBill cannot start:\n- ${problems.join('\n- ')}`);
 
   return {
     production,

@@ -59,7 +59,7 @@ export function shopRoutes({ db }) {
     const all = (table) => db.query(`SELECT * FROM ${table} WHERE shop_id = $1`, [req.shop.id]);
     const [products, customers, ledger, sales, expenses, openBills] = await Promise.all(
       ['products', 'customers', 'customer_ledger', 'sales', 'expenses', 'open_bills'].map(all));
-    res.json({ app: 'Billkul POS', version: 2, madeAt: new Date().toISOString(), shop: req.shop, products, customers, ledger, sales, expenses, openBills });
+    res.json({ app: 'QuickBill POS', version: 2, madeAt: new Date().toISOString(), shop: req.shop, products, customers, ledger, sales, expenses, openBills });
   });
 
   return router;

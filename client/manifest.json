@@ -1,6 +1,6 @@
 {
-  "name": "Billkul",
-  "short_name": "Billkul",
+  "name": "QuickBill",
+  "short_name": "QuickBill",
   "description": "Billing for every kind of business: shops, restaurants, salons and services",
   "start_url": "/",
   "scope": "/",

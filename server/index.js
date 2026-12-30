@@ -10,7 +10,7 @@ try {
   if (pending.length) throw new Error(`The database needs an update first. Back it up, then run: npm run migrate\nWaiting: ${pending.join(', ')}`);
 
   const server = createApp({ db, config }).listen(config.port, () => {
-    console.log(`Billkul is running at http://localhost:${config.port}`);
+    console.log(`QuickBill is running at http://localhost:${config.port}`);
     if (db.kind === 'pglite') console.log('No DATABASE_URL: using the local database in .data');
   });
   const stop = () => server.close(async () => { await db.close(); process.exit(0); });

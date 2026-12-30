@@ -142,7 +142,7 @@ export function authRoutes({ db, config }) {
     const id = await checkLogin(db, 'users', req.body);
     const [user] = await db.query('SELECT u.id, u.active, s.active AS shop_active FROM users u JOIN shops s ON s.id = u.shop_id WHERE u.id = $1', [id]);
     if (!user.active) throw new HttpError(403, 'ACCOUNT_OFF', 'This account is switched off. Ask the shop owner.');
-    if (!user.shop_active) throw new HttpError(403, 'SHOP_OFF', 'This shop is paused. Contact Billkul support.');
+    if (!user.shop_active) throw new HttpError(403, 'SHOP_OFF', 'This shop is paused. Contact QuickBill support.');
     res.json(await startSession(res, user.id));
   });
 

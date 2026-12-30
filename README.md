@@ -1,6 +1,6 @@
-# Billkul
+# QuickBill
 
-Billing for every kind of business: shops, restaurants, medical shops, clothes, electronics, salons and services. Works on a phone or a computer, and keeps working without internet. (Called QuickBill before version 2.)
+Billing for every kind of business: shops, restaurants, medical shops, clothes, electronics, salons and services. Works on a phone or a computer, and keeps working without internet.
 
 ## What it does
 
@@ -25,7 +25,7 @@ Needs Node.js 20 or newer. No database to install: it uses the `.data` folder.
 
 ```bash
 npm install
-npm run demo    # optional: an example grocery, restaurant and salon, and an admin, prints their logins (stop the server first)
+npm run demo    # optional: adds an example shop for each kind of business, and an admin, and prints their logins (stop the server first)
 npm start       # http://localhost:5000
 npm test
 ```
@@ -61,7 +61,7 @@ Wikimedia Commons limits how often one address may search, and is sometimes too 
 
 ## Name and logo
 
-`brand/` has the logo for signs, bills and shop fronts: `billkul-logo.png` (see-through background) and `billkul-icon.svg`. The app's own copies are in `client/assets/`.
+`brand/` has the logo for signs, bills and shop fronts: `quickbill-logo.png` (see-through background) and `quickbill-icon.svg`. The app's own copies are in `client/assets/`.
 
 ## Moving from version 1
 

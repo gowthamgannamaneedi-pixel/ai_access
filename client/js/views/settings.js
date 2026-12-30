@@ -74,7 +74,7 @@ function themePicker() {
 export function settingsView(root) {
   const backup = h('button', { type: 'button', onclick: async () => {
     backup.disabled = true;
-    try { download(`billkul-backup-${today()}.json`, JSON.stringify(await call('GET', '/shop/backup')), 'application/json'); } catch (err) { toast(errorText(err), { kind: 'bad' }); } finally { backup.disabled = false; }
+    try { download(`quickbill-backup-${today()}.json`, JSON.stringify(await call('GET', '/shop/backup')), 'application/json'); } catch (err) { toast(errorText(err), { kind: 'bad' }); } finally { backup.disabled = false; }
   } }, t('backup_get'));
   root.replaceChildren(pageHead(t('nav_settings')), h('div.settings',
     isOwner() && card(t('shop_details'), shopForm()),

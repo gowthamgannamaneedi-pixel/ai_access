@@ -36,6 +36,3 @@ BEGIN
     END IF;
   END LOOP;
 END $$;
-
--- The app is called Billkul now. Shops that already number their bills keep their letters.
-ALTER TABLE shops ALTER COLUMN invoice_prefix SET DEFAULT 'BK';

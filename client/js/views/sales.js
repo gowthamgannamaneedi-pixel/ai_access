@@ -67,7 +67,7 @@ export function salesView(root) {
       if (mine === turn) list.classList.remove('stale');
     }
   }
-  const exportCsv = () => sales.length && downloadCsv(`billkul-${range.from}-${range.to}.csv`, [
+  const exportCsv = () => sales.length && downloadCsv(`quickbill-${range.from}-${range.to}.csv`, [
     ['Bill', 'Date', 'Customer', 'Phone', 'Items', 'Subtotal', 'Discount', 'Taxable', 'CGST', 'SGST', 'Round off', 'Total', 'Payment', 'Status', 'Cashier'],
     ...sales.map((s) => [s.invoiceNo, new Date(s.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }), s.customer?.name || '', s.customer?.phone || '', s.items.length, s.subtotal, s.discount,
       s.taxable, s.cgst, s.sgst, s.roundOff, s.grandTotal, s.payments.map((p) => `${p.method} ${p.amount}`).join(' + '), s.status, s.cashier])]);

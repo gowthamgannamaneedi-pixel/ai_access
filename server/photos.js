@@ -6,7 +6,7 @@ const FIELDS = 'code,product_name,brands,image_front_small_url';
 const PHOTO = /^https:\/\/images\.open(food|beauty|products)facts\.org\/images\/products\/[\w/.-]+\.200\.jpg$/;
 
 async function getJson(fetch, url, ms) {
-  const reply = await fetch(url, { headers: { 'User-Agent': 'Billkul/2.0' }, signal: AbortSignal.timeout(ms) });
+  const reply = await fetch(url, { headers: { 'User-Agent': 'QuickBill/2.0' }, signal: AbortSignal.timeout(ms) });
   return reply.ok ? reply.json() : {};
 }
 function view(p) {

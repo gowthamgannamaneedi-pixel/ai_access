@@ -28,7 +28,7 @@ test('a bill lowers stock, numbers itself and is saved once', async () => {
   const b = app.bill([[milk, 2]], 100);
   const first = await c.post('/sales', b);
   assert.equal(first.status, 201);
-  assert.equal(first.body.sale.invoiceNo, `BK/${financialYear()}/0001`);
+  assert.equal(first.body.sale.invoiceNo, `QB/${financialYear()}/0001`);
   assert.ok(first.body.sale.invoiceNo.length <= 16, 'GST allows 16 characters');
   const again = await c.post('/sales', b);
   assert.equal(again.status, 200);

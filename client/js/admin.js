@@ -16,7 +16,7 @@ function signIn() {
   document.querySelectorAll('dialog').forEach((d) => d.remove());
   root.className = 'signed-out';
   root.replaceChildren(h('main.welcome',
-    h('section.brand', h('img', { src: '/assets/logo.svg', alt: '', width: 72, height: 72 }), h('h1', 'Billkul admin'), h('p', 'All shops in one place.')),
+    h('section.brand', h('img', { src: '/assets/logo.svg', alt: '', width: 72, height: 72 }), h('h1', 'QuickBill admin'), h('p', 'All shops in one place.')),
     h('section.door', h('h2', 'Sign in'), form({ autocomplete: 'on' }, [
       field('Email', input('email', 'email', { autocomplete: 'username', autocapitalize: 'none' })),
       field('Password', input('password', 'password', { autocomplete: 'current-password' }))],
@@ -112,7 +112,7 @@ function open(admin) {
   }
 
   root.className = 'admin';
-  root.replaceChildren(h('main', pageHead('Billkul admin', h('button.main', { type: 'button', onclick: addShop }, icon('plus'), 'Add shop')),
+  root.replaceChildren(h('main', pageHead('QuickBill admin', h('button.main', { type: 'button', onclick: addShop }, icon('plus'), 'Add shop')),
     figures, h('div.filters', search, filters), list, h('div.report', joining, history),
     h('div.sign-out', h('span', admin.email), h('div.buttons', h('button', { type: 'button', onclick: newPassword }, 'Change password'),
       h('button', { type: 'button', onclick: async () => { await call('POST', '/logout').catch(() => {}); signIn(); } }, 'Sign out')))));
