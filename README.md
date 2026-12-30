@@ -16,7 +16,8 @@ Billing for every kind of business: shops, restaurants, medical shops, clothes, 
 - **Reports**: sales, profit after costs and expenses, best sellers.
 - **Offline**: bills are kept on the device and sent once the internet is back, never twice.
 - **Staff**: owners see everything. Cashiers can bill, but not see costs, reports or settings.
-- **Admin portal** at `/admin`: all shops with their totals, add a shop, pause one, reset an owner's password, stop sign-ups. English only.
+- **Admin portal** at `/admin`: all shops with their totals, add a shop, pause one, reset an owner's password, stop sign-ups, add plan payments. English only.
+- **Plans**: a free trial of 14 days, then 1 month, 1 year or 3 years.
 - English, Hindi, Telugu, Tamil and Spanish. Light and dark.
 
 ## Try it
@@ -52,6 +53,12 @@ Then create the tables once with `npm run migrate`, and again after each update 
 `npm run set-admin -- you@example.com` makes you an admin and prints a temporary password. Run it again if you forget the password. There is no built-in admin login.
 
 Admins see each shop's owner, number of products and bills, and sales total, but not its bills or customers. Everything they change is kept in a log. Pausing a shop signs out its people and deletes nothing; bills still waiting on a device are sent after the shop is resumed and somebody signs in.
+
+## Plans and payments
+
+Prices, the length of the trial and the extra days are in `client/js/plans.js`. Set your UPI ID and WhatsApp number under "Getting paid" in the admin portal: owners then see a QR code in their Settings. QuickBill does not see UPI payments itself. When the money has arrived, open the shop in the admin portal and choose **Add payment**; the plan runs on from the last day the shop had.
+
+After the last day a shop can bill for 3 more days. Then new bills stop until it renews. Its old bills, reports, products and backup stay open, nothing is deleted, and bills made offline are still accepted. Shops from before plans were added have no last day and stay free until an admin gives them one.
 
 ## Product photos
 

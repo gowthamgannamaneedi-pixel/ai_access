@@ -1,4 +1,5 @@
-import { errorText, LANGUAGES, language, setLanguage, t } from './i18n.js';
+import { errorText, LANGUAGES, language, money, setLanguage, t } from './i18n.js';
+import { PLANS, TRIAL_DAYS } from './plans.js';
 import { businessOf } from './business.js';
 import { loadCart } from './cart.js';
 import { openBills, syncOpen } from './open-bills.js';
@@ -11,6 +12,7 @@ import { customersView } from './views/customers.js';
 import { salesView } from './views/sales.js';
 import { reportsView } from './views/reports.js';
 import { settingsView } from './views/settings.js';
+import { remindPlan } from './views/plan.js';
 
 const root = document.getElementById('app');
 const VIEWS = { sell: sellView, products: productsView, customers: customersView, sales: salesView, reports: reportsView, settings: settingsView };
@@ -38,7 +40,8 @@ function showSignIn(newShop = false) {
       form({ autocomplete: 'on' }, newShop
         ? [field(t('business_type'), businessPicker()), field(t('shop_name'), h('input', { name: 'shopName', required: true, maxLength: 80, autocomplete: 'organization' })),
           field(t('your_name'), h('input', { name: 'name', required: true, maxLength: 80, autocomplete: 'name' })), email,
-          field(t('password'), password('new-password'), { hint: t('password_hint') })]
+          field(t('password'), password('new-password'), { hint: t('password_hint') }),
+          h('p.offer', t('trial_offer', { days: TRIAL_DAYS, month: money(PLANS.monthly.price).replace(/\.00$/, ''), year: money(PLANS.yearly.price).replace(/\.00$/, '') }))]
         : [email, field(t('password'), password('current-password'))],
       t(newShop ? 'new_shop' : 'sign_in'), async (fields) => {
         await signIn(newShop ? '/auth/register' : '/auth/login', fields);
@@ -87,6 +90,7 @@ function route() {
 async function enter() {
   loadCart();
   drawShell();
+  remindPlan();
   const results = await Promise.allSettled([refreshProducts(), refreshCustomers()]);
   const failed = results.find((r) => r.reason && !r.reason.offline && r.reason.status !== 401);
   if (failed) toast(errorText(failed.reason), { kind: 'bad' });

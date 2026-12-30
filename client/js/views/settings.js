@@ -5,6 +5,7 @@ import { businessPicker } from '../ui.js';
 import { call, isOwner, setShop, state } from '../store.js';
 import { face } from '../pictures.js';
 import { chips, dialog, download, field, form, h, pageHead, toast } from '../ui.js';
+import { planCard } from './plan.js';
 
 const card = (title, ...children) => h('section.card', h('h2', title), children);
 const good = () => toast(t('saved'), { kind: 'good' });
@@ -79,6 +80,7 @@ export function settingsView(root) {
   root.replaceChildren(pageHead(t('nav_settings')), h('div.settings',
     isOwner() && card(t('shop_details'), shopForm()),
     h('div',
+      isOwner() && planCard(),
       card(t('this_device'), field(t('language'), languagePicker(drawShell)), h('div.field', h('span', t('theme')), themePicker())),
       isOwner() && staffCard(),
       isOwner() && card(t('backup'), h('p', t('backup_hint')), backup),

@@ -1,13 +1,13 @@
 // Fresh files when there is a connection, saved ones when there is not or it is too slow.
 // Bills and products are not handled here: see js/store.js.
-const CACHE = 'quickbill-7';
+const CACHE = 'quickbill-8';
 const PHOTOS = 'qb-photos'; // Emptied when somebody signs out: see js/store.js.
 const FILES = [
   '/', '/manifest.json', '/css/app.css', '/assets/logo.svg', '/assets/icon-192.png', '/assets/icon-512.png', '/assets/icon-maskable.png',
-  '/js/theme.js', '/js/main.js', '/js/api.js', '/js/store.js', '/js/cart.js', '/js/open-bills.js', '/js/business.js', '/js/kitchen.js', '/js/bill.js', '/js/ui.js', '/js/i18n.js',
+  '/js/theme.js', '/js/main.js', '/js/api.js', '/js/store.js', '/js/cart.js', '/js/open-bills.js', '/js/business.js', '/js/plans.js', '/js/kitchen.js', '/js/bill.js', '/js/ui.js', '/js/i18n.js',
   '/js/receipt.js', '/js/pictures.js', '/js/photos.js', '/js/scanner.js', '/js/voice.js',
   '/js/views/sell.js', '/js/views/board.js', '/js/views/payment.js', '/js/views/products.js', '/js/views/customers.js', '/js/views/sales.js',
-  '/js/views/reports.js', '/js/views/settings.js', '/vendor/qrcode.js', '/vendor/html5-qrcode.min.js',
+  '/js/views/reports.js', '/js/views/settings.js', '/js/views/plan.js', '/vendor/qrcode.js', '/vendor/html5-qrcode.min.js',
   ...[400, 600, 700].flatMap((w) => ['mukta-latin', 'mukta-latin-ext', 'mukta-devanagari', 'hind-guntur-telugu', 'mukta-malar-tamil'].map((f) => `/fonts/${f}-${w}-normal.woff2`)),
 ];
 

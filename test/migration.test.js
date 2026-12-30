@@ -16,11 +16,11 @@ test('a version 1 database moves over with its data', async () => {
     INSERT INTO sales (invoice_no, items, subtotal, tax, grand_total, payment_method) VALUES
       ('INV-1', '[{"barcode":"B1","name":"Milk","price":65,"quantity":2,"total":130}]', 130, 0, 130, 'cash'),
       ('INV-2', '[]', 100, 5, 105, 'Split (Cash: ₹50.00, Card: ₹0.00, UPI: ₹55.00)');`));
-  assert.deepEqual(await migrate(db), ['002_shops_gst_credit.sql', '003_admin.sql', '004_business.sql', '005_session_secret.sql']);
+  assert.deepEqual(await migrate(db), ['002_shops_gst_credit.sql', '003_admin.sql', '004_business.sql', '005_session_secret.sql', '006_plans.sql']);
   assert.deepEqual(await pendingMigrations(db), []);
   assert.deepEqual(await migrate(db), [], 'running it again does nothing');
 
-  assert.deepEqual(await db.query('SELECT name FROM shops'), [{ name: 'My shop' }]);
+  assert.deepEqual(await db.query('SELECT name, plan, paid_until FROM shops'), [{ name: 'My shop', plan: 'free', paid_until: null }], 'shops from before the plans stay free');
   const users = await db.query('SELECT email, role, active, password_hash FROM users ORDER BY email');
   assert.deepEqual(users.map((u) => [u.email, u.role, u.active, Boolean(u.password_hash)]), [['boss@x.com', 'cashier', false, true], ['plain@x.com', 'cashier', false, false]]);
   const [milk, own] = await db.query('SELECT price, stock_quantity, image_url FROM products ORDER BY name');

@@ -11,7 +11,7 @@ import { ask, chips, dialog, field, h, icon, toast } from '../ui.js';
 import { orderTitle } from './board.js';
 import { pickCustomer } from './customers.js';
 
-function qrCode(text) {
+export function qrCode(text) {
   const qr = qrcode(0, 'M');
   qr.addData(text);
   qr.make();

@@ -4,7 +4,8 @@ import jwt from 'jsonwebtoken';
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { BUSINESS } from '../client/js/business.js';
-import { HttpError, bad, text } from './http.js';
+import { TRIAL_DAYS, addDays } from '../client/js/plans.js';
+import { HttpError, bad, text, today } from './http.js';
 
 const COOKIE = 'qb_session';
 const DAYS = 14;
@@ -29,14 +30,14 @@ export const emailTaken = () => new HttpError(409, 'EMAIL_TAKEN', 'That email al
 const shopView = (r) => ({
   id: r.shop_id, name: r.shop_name, address: r.address, phone: r.shop_phone, gstin: r.gstin, upiId: r.upi_id,
   receiptNote: r.receipt_note, pricesIncludeTax: r.prices_include_tax, roundToRupee: r.round_to_rupee, invoicePrefix: r.invoice_prefix,
-  businessType: r.business_type, tables: r.tables,
+  businessType: r.business_type, tables: r.tables, plan: r.plan, paidUntil: r.paid_until,
 });
 
 export async function loadSession(db, userId) {
   const [row] = await db.query(
     `SELECT u.id, u.name, u.email, u.role, u.token_version, s.id AS shop_id, s.name AS shop_name, s.address, s.phone AS shop_phone,
             s.gstin, s.upi_id, s.receipt_note, s.prices_include_tax, s.round_to_rupee, s.invoice_prefix,
-            s.business_type, s.tables
+            s.business_type, s.tables, s.plan, s.paid_until
      FROM users u JOIN shops s ON s.id = u.shop_id WHERE u.id = $1 AND u.active AND s.active`, [userId]);
   if (!row) return null;
   return { version: row.token_version, user: { id: row.id, name: row.name, email: row.email, role: row.role }, shop: shopView(row) };
@@ -101,8 +102,8 @@ export const temporaryPassword = () => randomBytes(9).toString('base64url');
 
 /** A shop with its first owner. Used by sign-up and by the admin portal. */
 export async function createShop(t, { shopName, name, email, businessType, hash }) {
-  const [shop] = await t.query('INSERT INTO shops (name, business_type, tables) VALUES ($1, $2, $3) RETURNING id',
-    [shopName, businessType, BUSINESS[businessType].tables ? '1-10' : '']);
+  const [shop] = await t.query("INSERT INTO shops (name, business_type, tables, plan, paid_until) VALUES ($1, $2, $3, 'trial', $4) RETURNING id",
+    [shopName, businessType, BUSINESS[businessType].tables ? '1-10' : '', addDays(today(), TRIAL_DAYS - 1)]);
   const [user] = await t.query(
     `INSERT INTO users (shop_id, name, email, password_hash, role) VALUES ($1, $2, $3, $4, 'owner')
      ON CONFLICT (email) DO NOTHING RETURNING id`, [shop.id, name, email, hash]);

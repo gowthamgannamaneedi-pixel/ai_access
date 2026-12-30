@@ -1,9 +1,8 @@
 import { Router } from 'express';
 import { checkBusiness, checkEmail, checkPassword, emailTaken, hashPassword, loadSession, ownerOnly } from '../auth.js';
-import { bad, notFound, phone, text, uuid } from '../http.js';
+import { bad, notFound, phone, text, upi, uuid } from '../http.js';
 
 const GSTIN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
-const UPI = /^[\w.-]{2,256}@[a-zA-Z][a-zA-Z0-9.-]{1,63}$/;
 
 export function shopRoutes({ db }) {
   const router = Router();
@@ -13,8 +12,7 @@ export function shopRoutes({ db }) {
     const b = req.body;
     const gstin = text(b.gstin, 'GSTIN', { max: 15 }).toUpperCase();
     if (gstin && !GSTIN.test(gstin)) throw bad('That GSTIN is not valid. It has 15 letters and digits, such as 36ABCDE1234F1Z5.');
-    const upiId = text(b.upiId, 'UPI ID', { max: 100 });
-    if (upiId && !UPI.test(upiId)) throw bad('That UPI ID is not valid. It looks like shopname@bank.');
+    const upiId = upi(b.upiId);
     const prefix = text(b.invoicePrefix, 'Bill number prefix', { required: true, max: 4 }).toUpperCase();
     if (!/^[A-Z0-9]+$/.test(prefix)) throw bad('The bill number prefix can only have letters and digits.');
     await db.query(
@@ -25,6 +23,15 @@ export function shopRoutes({ db }) {
         gstin, upiId, text(b.receiptNote, 'Receipt note', { max: 160 }), b.pricesIncludeTax !== false, b.roundToRupee !== false, prefix,
         checkBusiness(b.businessType ?? req.shop.businessType), text(b.tables ?? req.shop.tables, 'Tables', { max: 300 })]);
     res.json({ shop: (await loadSession(db, req.user.id)).shop });
+  });
+
+  /** The shop's own plan, and where to pay for the next one. */
+  router.get('/plan', async (req, res) => {
+    const [[pay], payments] = await Promise.all([
+      db.query('SELECT pay_upi AS "upiId", pay_phone AS phone FROM app_settings'),
+      db.query('SELECT id, plan, amount, paid_until AS "paidUntil", created_at AS at FROM shop_payments WHERE shop_id = $1 ORDER BY created_at DESC LIMIT 20', [req.shop.id]),
+    ]);
+    res.json({ shop: req.shop, pay, payments });
   });
 
   router.get('/staff', async (req, res) => {

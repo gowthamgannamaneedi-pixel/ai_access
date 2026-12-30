@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { checkPayments, computeBill, toPaise } from '../../client/js/bill.js';
+import { planState } from '../../client/js/plans.js';
 import { ownerOnly } from '../auth.js';
 import { HttpError, IN_RANGE, bad, isUuid, notFound, number, range, text, today, uuid } from '../http.js';
 import { postToLedger } from './customers.js';
@@ -53,6 +54,10 @@ export function saleRoutes({ db }) {
       const [shop] = await t.query('SELECT * FROM shops WHERE id = $1 FOR UPDATE', [req.shop.id]);
       const [existing] = await t.query('SELECT * FROM sales WHERE shop_id = $1 AND client_id = $2', [shop.id, b.clientId]);
       if (existing) return { sale: existing, created: false };
+      // An offline bill was already paid by the customer, so it is saved whatever the plan says.
+      if (!offline && planState(req.shop, today()).state === 'ended') {
+        throw new HttpError(402, 'PLAN_ENDED', 'Your QuickBill plan has ended. Renew it to make new bills. Your old bills and data are safe.');
+      }
 
       if (b.openVersion && !offline) {
         // Another device may have added something that this one has not shown yet.

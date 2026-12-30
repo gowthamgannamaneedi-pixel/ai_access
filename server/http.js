@@ -37,6 +37,13 @@ export function phone(value) {
   return digits;
 }
 
+const UPI = /^[\w.-]{2,256}@[a-zA-Z][a-zA-Z0-9.-]{1,63}$/;
+export function upi(value) {
+  const id = text(value, 'UPI ID', { max: 100 });
+  if (id && !UPI.test(id)) throw bad('That UPI ID is not valid. It looks like shopname@bank.');
+  return id;
+}
+
 export function date(value, label, fallback) {
   if (!value && fallback !== undefined) return fallback;
   const ok = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value))

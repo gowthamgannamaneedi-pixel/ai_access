@@ -244,6 +244,7 @@ dialog > footer .danger { margin-right: auto; }
 .outcome { display: flex; justify-content: space-between; align-items: baseline; min-height: 40px; font-size: 1.05rem; } .outcome strong { font-size: 1.7rem; color: var(--good); } .outcome.short strong { color: var(--bad); }
 .qr { width: min(240px, 70vw); justify-self: center; background: #fff; border-radius: var(--R); border: 1px solid var(--line); }
 .upi-id { text-align: center; font-weight: 600; }
+.plan { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; } .plan > p:not([class]) { color: var(--soft); } .plan > h2, .plan > .note { margin-bottom: 0; } .plan .rows { margin-top: 0; } .plan > button { justify-self: start; } .plan .chips { flex-wrap: wrap; } .plan .open-upi { justify-self: center; color: var(--green); font-weight: 600; } .offer { color: var(--soft); }
 .pay-later { display: grid; gap: 10px; justify-items: start; }
 .camera { min-height: 220px; background: #000; color: #fff; border-radius: var(--r); overflow: hidden; display: grid; align-content: center; } .camera p { padding: 24px; text-align: center; }
 .scan-last { min-height: 32px; padding-top: 10px; font-weight: 600; }

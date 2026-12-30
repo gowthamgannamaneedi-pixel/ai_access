@@ -173,6 +173,10 @@ for (const [owner, name, email] of [[EMAIL, 'Demo cashier', 'cashier@example.com
   added.push(name);
 }
 
+// The examples never run out. A made-up address shows how paying for a plan looks.
+if (added.length) await db.query("UPDATE shops SET plan = 'free', paid_until = NULL WHERE id IN (SELECT shop_id FROM users WHERE email LIKE '%@example.com')");
+await db.query("UPDATE app_settings SET pay_upi = 'demo@upi' WHERE pay_upi = ''");
+
 // And somebody who looks after all of them.
 const adminPassword = 'demo-admin-2026';
 if (await missing('admins', 'admin@example.com')) await db.query('INSERT INTO admins (email, password_hash) VALUES ($1, $2)', ['admin@example.com', await hashPassword(adminPassword)]);

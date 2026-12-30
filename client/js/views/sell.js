@@ -11,6 +11,7 @@ import { canListen, listen, understand } from '../voice.js';
 import { drawBoard, moveTable, nextNumber, openBoard, orderTitle } from './board.js';
 import { pickCustomer } from './customers.js';
 import { openPayment } from './payment.js';
+import { mayBill } from './plan.js';
 import { addByBarcode, openProduct } from './products.js';
 
 const MOST_TILES = 150;
@@ -206,7 +207,7 @@ export function sellView(root) {
     else if (matchMedia('(pointer: fine)').matches) search.focus();
   }
   async function pay() {
-    if (!cart.lines().length) return;
+    if (!cart.lines().length || document.querySelector('dialog[open]') || !(await mayBill())) return;
     // Somebody may have added to this bill on another device a moment ago.
     if (cart.order() && state.online) await syncOpen().catch(() => {});
     if (cart.lines().length && !document.querySelector('dialog[open]')) openPayment(finished);

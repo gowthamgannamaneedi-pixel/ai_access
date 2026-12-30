@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { PLANS, TRIAL_DAYS, addDays, addMonths, extend, planState } from '../client/js/plans.js';
+import { hashPassword } from '../server/auth.js';
+import { today } from '../server/http.js';
+import { startApp } from './helpers.js';
+
+let app;
+let admin;
+const now = today();
+before(async () => {
+  app = await startApp();
+  await app.db.query('INSERT INTO admins (email, password_hash) VALUES ($1, $2)', ['boss@example.com', await hashPassword('admin-password')]);
+  admin = app.client();
+  await admin.post('/admin/login', { email: 'boss@example.com', password: 'admin-password' });
+});
+after(() => app.stop());
+const shopOf = async (owner) => (await owner.get('/auth/me')).body.shop;
+
+test('dates: months end where they should, and days that are left are kept', () => {
+  assert.equal(addMonths('2027-01-31', 1), '2027-02-28');
+  assert.equal(addMonths('2027-12-15', 1), '2028-01-15');
+  assert.equal(addMonths('2028-02-29', 12), '2029-02-28');
+  assert.equal(addMonths('2026-12-30', 36), '2029-12-30');
+  assert.equal(extend('2027-01-13', 12, '2026-12-31'), '2028-01-13', 'the rest of the trial is kept');
+  assert.equal(extend('2026-01-01', 1, '2027-03-10'), '2027-04-09', 'a late shop starts today');
+  assert.equal(extend(null, 1, '2027-03-10'), '2027-04-09');
+  const at = (d, plan = 'yearly') => planState({ plan, paidUntil: '2027-01-10' }, d).state;
+  assert.deepEqual(['2027-01-01', '2027-01-03', '2027-01-10', '2027-01-11', '2027-01-13', '2027-01-14'].map((d) => at(d)), ['ok', 'soon', 'soon', 'late', 'late', 'ended']);
+  assert.equal(at('2027-01-05', 'trial'), 'ok');
+  assert.equal(planState({ plan: 'free', paidUntil: null }, '2099-01-01').state, 'free');
+});
+test('a new shop gets the free trial', async () => {
+  const shop = await shopOf(await app.newShop('Trial'));
+  assert.deepEqual([shop.plan, shop.paidUntil], ['trial', addDays(now, TRIAL_DAYS - 1)]);
+});
+test('when the plan has ended only new bills stop, and paying opens them again', async () => {
+  const owner = await app.newShop('Ends');
+  const { id } = await shopOf(owner);
+  const p = await owner.product({ price: 50, stock: 100 });
+  const until = (paidUntil) => admin.put(`/admin/shops/${id}/plan`, { paidUntil });
+  const first = app.bill([[p, 1]], 50);
+  assert.equal((await owner.post('/sales', first)).status, 201);
+  await until(addDays(now, -3));
+  assert.equal((await owner.post('/sales', app.bill([[p, 1]], 50))).status, 201, 'the extra days');
+  await until(addDays(now, -4));
+  const no = await owner.post('/sales', app.bill([[p, 1]], 50));
+  assert.deepEqual([no.status, no.body.code], [402, 'PLAN_ENDED']);
+  assert.equal(await owner.stock(p.id), 98, 'nothing was taken from the stock');
+  assert.equal((await owner.post('/sales', first)).status, 200, 'a bill that did arrive is found again');
+  const offline = app.bill([], 50, { offline: true, createdAt: new Date().toISOString(), items: [{ productId: p.id, quantity: 1, name: 'Milk', price: 50, gstRate: 0 }] });
+  assert.equal((await owner.post('/sales', offline)).status, 201, 'the customer has already paid this one');
+  for (const url of ['/products', '/sales', '/shop/backup', '/shop/plan', '/open-bills']) assert.equal((await owner.get(url)).status, 200, url);
+  const paid = await admin.post(`/admin/shops/${id}/payments`, { plan: 'yearly', amount: PLANS.yearly.price, note: 'UPI 1234' });
+  assert.deepEqual([paid.status, paid.body.paidUntil], [201, addMonths(addDays(now, -1), 12)]);
+  assert.equal((await owner.post('/sales', app.bill([[p, 1]], 50))).status, 201);
+  assert.equal((await shopOf(owner)).plan, 'yearly');
+  await until(null);
+  assert.deepEqual([(await shopOf(owner)).plan, (await shopOf(owner)).paidUntil], ['free', null]);
+  await until(now);
+  assert.equal((await shopOf(owner)).plan, 'trial');
+});
+test('two payments at the same time both count', async () => {
+  const owner = await app.newShop('Twice');
+  const { id, paidUntil } = await shopOf(owner);
+  await Promise.all([1, 2].map(() => admin.post(`/admin/shops/${id}/payments`, { plan: 'monthly', amount: 249 })));
+  assert.equal((await shopOf(owner)).paidUntil, addMonths(addMonths(paidUntil, 1), 1));
+  assert.equal((await admin.get(`/admin/shops/${id}/payments`)).body.payments.length, 2);
+});
+test('shops see where to pay and only their own payments; only admins change plans', async () => {
+  const owner = await app.newShop('Mine');
+  const other = await app.newShop('Theirs');
+  const { id } = await shopOf(owner);
+  assert.equal((await admin.put('/admin/pay', { upiId: 'nonsense' })).status, 400);
+  assert.equal((await admin.put('/admin/pay', { upiId: 'boss@bank', phone: '98765 43210' })).status, 200);
+  await admin.post(`/admin/shops/${id}/payments`, { plan: 'monthly', amount: 200, note: 'secret note' });
+  const mine = (await owner.get('/shop/plan')).body;
+  assert.deepEqual(mine.pay, { upiId: 'boss@bank', phone: '9876543210' });
+  assert.deepEqual(mine.payments.map((x) => [x.plan, x.amount]), [['monthly', 200]]);
+  assert.doesNotMatch(JSON.stringify(mine), /secret note|boss@example/);
+  assert.equal((await other.get('/shop/plan')).body.payments.length, 0);
+  await owner.post('/shop/staff', { name: 'C', email: 'plans-cashier@example.com', password: 'cash-password' });
+  const cashier = app.client();
+  await cashier.post('/auth/login', { email: 'plans-cashier@example.com', password: 'cash-password' });
+  assert.equal((await cashier.get('/shop/plan')).status, 403);
+  for (const [method, url] of [['get', `/admin/shops/${id}/payments`], ['post', `/admin/shops/${id}/payments`], ['put', `/admin/shops/${id}/plan`], ['put', '/admin/pay']]) assert.equal((await owner[method](url, { plan: 'years3', amount: 0, paidUntil: null })).status, 401, url);
+  const before = await shopOf(owner);
+  await owner.put('/shop', { ...before, plan: 'free', paidUntil: null });
+  assert.equal((await shopOf(owner)).paidUntil, before.paidUntil, 'a shop cannot extend itself');
+  for (const body of [{ plan: 'free', amount: 1 }, { plan: 'yearly', amount: -1 }, { plan: 'yearly' }, { plan: 'toString', amount: 1 }]) assert.equal((await admin.post(`/admin/shops/${id}/payments`, body)).status, 400);
+  for (const body of [{}, { paidUntil: '2027-02-31' }]) assert.equal((await admin.put(`/admin/shops/${id}/plan`, body)).status, 400);
+  assert.equal((await admin.put('/admin/shops/00000000-0000-4000-8000-000000000000/plan', { paidUntil: null })).status, 404);
+});
